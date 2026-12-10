@@ -1,0 +1,14 @@
+﻿# PDF -> HTML editor backend (Python 3.14). Permissive licences only -- no PyMuPDF.
+fastapi==0.166.0           # MIT
+uvicorn==0.56.0            # BSD
+python-multipart==0.0.34   # Apache-2.0
+httpx==0.29.0              # BSD
+playwright==1.65.3         # Apache-2.0   then: python -m playwright install chromium
+lxml==6.2.1                # BSD
+pdfplumber==0.11.11        # MIT
+pypdfium2==5.15.2          # Apache-2.0 / BSD
+Pillow==13.0.0             # MIT-CMU
+fonttools==4.69.1          # MIT
+vl-convert-python==1.9.0.post1  # BSD-3 (charts)
+python-docx==1.2.0         # MIT (Word export, later step)
+pytest                     # MIT (tests)

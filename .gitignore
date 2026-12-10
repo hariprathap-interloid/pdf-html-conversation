@@ -6,3 +6,6 @@ workspace/
 frontend/node_modules/
 frontend/dist/
 *.saving/
+node_modules/
+dist/
+measure_*.json
