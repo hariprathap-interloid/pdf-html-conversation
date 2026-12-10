@@ -2,17 +2,18 @@
 
 The successor to `../pdf-mapping-wizard`. It turns a client's PDF (invoices, reports) into a reusable **HTML/CSS template**. A person confirms and improves the template once per document type. After that, every document is the template plus mapped JSON data, printed to PDF. Layout is the print engine's job: tables, galleries and sections flow onto as many pages as they need.
 
-**Status (2026-12-10): Phases 0 and 1 are done.** The engine is Chrome. The generic backend (template contract, binder, charts, images, renderer, PDF analysis) works, with 89 tests passing. **Next: Phase 2** (the template editor).
+**Status (2026-12-10): Phases 0, 1 and 2 (prototype) are done.** The engine is Chrome. The generic backend works, and the **template editor** (FastAPI + React) builds a template from any PDF without code. 134 tests pass, including a browser end-to-end test. **Next:** user feedback on the editor prototype, then Phase 3 (AI assist).
 
 ## Start here (next session)
 
 1. Read **`docs/template-spec.md`**. It is the template contract that the editor (Phase 2) and the AI (Phase 3) must produce.
-2. Run the tests: `.venv\Scripts\python -m pytest backend\tests -q` (about 30 s; needs Chromium: `python -m playwright install chromium`).
-3. CLI (`$env:PYTHONPATH="backend"` first):
+2. Run the tests: `.venv\Scripts\python -m pytest backend\tests -q` (about 2 min; needs Chromium: `python -m playwright install chromium`, and `frontend\dist` for the browser test).
+3. Run the editor: **`start.cmd`** (or `scripts\start.ps1 [-Rebuild] [-Port 8000]`) → http://127.0.0.1:8000. It installs missing packages, builds the frontend if needed, and serves API + editor on one port. Projects go to `workspace\` (gitignored); saved templates to `templates\<slug>\`. Frontend dev: `npm --prefix frontend run dev` (:5173, proxies `/api` to :8000).
+4. CLI (`$env:PYTHONPATH="backend"` first):
    - `python -m studio render templates\invoice [data.json] -o out.pdf --html out.html [--debug-markers]`
    - `python -m studio check out.pdf --page-pattern "Page\s*(\d+)\s*of\s*(\d+)"`
    - `python -m studio analyze any.pdf -o facts.json [--pages 1-3]`
-4. Keep this file up to date as decisions are made. It is the project's memory between sessions.
+5. Keep this file up to date as decisions are made. It is the project's memory between sessions.
 
 ## Code map (Phase 1)
 
@@ -30,6 +31,27 @@ The successor to `../pdf-mapping-wizard`. It turns a client's PDF (invoices, rep
 | `backend/studio/pipeline.py` | `Template.load(dir)` + `generate(template, data, renderer=…)`. |
 | `templates/invoice/`, `templates/commercial-evaluation/` | Hand-built **test-case** templates: `template.html`, `sample.json`, `assets/fonts`. |
 
+## Code map (Phase 2: editor)
+
+| Path | What it does |
+|---|---|
+| `backend/studio/autolayout.py` | Any PDF → first `layout.json` with no AI. Words → segments → paragraphs; boxes/rules/marks from drawings (fill colour checked against rendered pixels); images, rotated text and small vector art → static crops; detected charts → crops that remember `detected.chart` + `style` (box grown over touching parts and tick labels); repeated top/bottom text → header/footer; "Page 3 of 12" → `{page}`/`{pages}` tokens. Coordinates = visible page (crop box subtracted; pdfplumber already applies `/Rotate`). `suggest_table()` proposes columns from the text inside a box. |
+| `backend/studio/codegen.py` | `layout.json` → `template.html` (the spec's contract). Each source page → `<section>` with its own named page (size, margins, background). Recursive XY-cut: bands by y, CSS-grid columns by x, overlaps layered in one grid cell; offsets are margins; containers are `display: flow-root`. Pictures/charts/tables/galleries absorb blocks inside them; boxes hold them. Static text keeps the original line pitch and does not wrap. Unfinished mappings give warnings, never a `TemplateError`. |
+| `backend/studio/project.py` | `Store`: projects in `workspace/<uuid>/` (original, page PNGs, layout, data, build, preview); crops as transparent PNGs; `preview()`; `save_template()` → `templates/<slug>/` with `layout.json`, `sample.json`, `source/original.pdf`, `template.json` (version bumps on overwrite); `create_from_template()` reopens one. |
+| `backend/studio/server.py` | FastAPI on one port: `/api/projects` (upload PDF + JSON), layout/data PUT, preview, suggest-table, save-template, templates; serves `frontend/dist`. Chrome lives on **one worker thread** (Playwright sync API can't run in the event loop). |
+| `frontend/src/` | React + TS + Vite prototype. `Editor.tsx` (pages, original with overlays, rendered preview, Inspector/Data/Issues tabs, autosave, undo/redo, Ctrl+Enter preview), `PageCanvas.tsx` (SVG overlay in pt: click, draw, drag, resize), `Inspector.tsx` (kind, region role + slot, Static/Mapped image/Generated chart switch, field formats, table columns + "suggest", chart series, gallery, box/line style, page break/margins), `DataTree.tsx` (sample JSON → click to fill a path; relative paths inside lists). |
+| `backend/tools/e2e_editor.py` | Browser end to end: upload → click block → Field + path → Preview → Save → CLI render has the value. Run by the tests. |
+
+**Phase 2 lessons:**
+- **CSS margin collapsing** moved boxes down by their first child's offset (a full-height sidebar grew past the page). Every band/column/layer/box is `display: flow-root`.
+- Substitute fonts are wider, so static lines wrapped and pages doubled. Static text is `nowrap` with the original line pitch, and fonts fall back to **metric-compatible** system fonts (Liberation Sans → Arial, Liberation Serif → Times New Roman, Carlito → Calibri …).
+- Translucent shadows and pattern fills are reported by pdfplumber as solid colours (a dark panel behind white cards). Box fills are checked against the rendered pixels; paint order decides when the same panel is drawn twice.
+- Text inside a panel (a title band) stays in the body even when it repeats; only page numbers always move to the margin box. Items level with the footer (a rule, a note) join the footer.
+- The bottom margin only decides where content breaks, so it is as small as the footer allows.
+- A detected chart's box is grown over touching drawings and tick labels (a missed series still belongs to the picture), never over larger text, and trimmed past a title at its edge. Test: no chart picture swallows a title or body text on any test PDF.
+- Picture crops are transparent PNGs, so overlapping pictures never hide each other.
+- Page counts after auto-layout: inspection report 3→3, rotated 3→3, scanned 3→3, W-9 6→6, client report **16→18** (pages 1 and 9 overflow slightly; the user fixes those in the editor).
+
 **Phase 1 lessons:**
 - Large generated content (SVG, data URIs) goes into the HTML through closed tokens (`studio-slot-<nonce>-<n>-end`), swapped in one regex pass after serialization. Plain `-1`/`-10` tokens collided and pasted a 219 KB photo into a chart, which made Chrome take 65 s per print.
 - `lxml` lower-cases SVG attributes (`viewBox`), so SVG never goes through the parser.
@@ -43,6 +65,7 @@ The successor to `../pdf-mapping-wizard`. It turns a client's PDF (invoices, rep
   - Limits: pie/area/scatter are not detected; raster charts need the vision model or the user.
 - TOC targets that are never found print "–" and give a `toc-target-missing` warning. Header/footer images paint in margin boxes (tested). Chart labels use the template's font: `@font-face` aliases are resolved to the TTF's real family name.
 - **Open:** images are fetched one at a time (30 hanging URLs × timeout). Add a total time budget or parallel fetching in Phase 4.
+- **Open (Phase 2 prototype):** auto-layout does not detect tables or galleries (the user marks them; columns are suggested); small accents (legend swatches, thin card outlines) can be lost; no multi-select or snapping in the editor; the e2e test covers one path (field), not every inspector control.
 
 ## Why this exists (decisions already made)
 
@@ -182,7 +205,7 @@ In the template step, every visual region has a switch: **Static / Mapped image 
 |---|---|---|
 | 0. Spikes | Render-engine test page: 80-row table, 12-card gallery, bar chart styled like the client's, side-by-side boxes where only one grows, "Page X of Y" on all pages, forced section page breaks. Run on WeasyPrint and on Chrome. Then ask the local model to describe one client report page. | **Done 2026-12-10:** Chrome chosen; the model labels code-found regions (chart type comes from code) |
 | 1. Template + renderer, no AI | component model, binder, SVG charts, image fetching, HTML → PDF; hand-build the invoice and client report templates; generic PDF analysis | **Done 2026-12-10:** both templates render correctly with sample, small, large, null and hostile data (84 tests) |
-| 2. Template step (editor) | original next to the render; click a region and set its component type, binding, region role and the Static/Image/Chart switch | a person builds a template without editing code |
+| 2. Template step (editor) | original next to the render; click a region and set its component type, binding, region role and the Static/Image/Chart switch | **Prototype done 2026-12-10:** upload → auto-layout → edit → preview → save → CLI renders the saved template (tested in a browser) |
 | 3. AI assist | the model proposes structure as JSON, code generates HTML, refine loop with a visual difference score | less time per new document type |
 | 4. Mapping → Preview → Generate | reuse the old app's mapping ideas on components; template library with versions | full workflow end to end |
 

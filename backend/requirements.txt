@@ -7,3 +7,7 @@ pypdfium2==5.15.2          # Apache-2.0 / BSD
 httpx==0.29.0              # BSD
 Pillow==13.0.0             # MIT-CMU (HPND)
 pytest                     # MIT (tests)
+fastapi==0.166.0
+uvicorn==0.56.0
+python-multipart==0.0.34
+fonttools==4.69.1
