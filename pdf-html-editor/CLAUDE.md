@@ -16,6 +16,8 @@ Steps 4–6 are shown in the UI as the next phase: JSON mapping, live data previ
 - **Code only mode is frozen.** Do not enhance it further. Keep it working as it is; the "Design fidelity" notes below are a record, not a to-do list.
 - **The focus is AI mode:** the user wants the AI path to produce a pixel-perfect HTML design from the PDF.
 - **Discuss the approach with the user before building anything** for AI mode.
+- **Next step: see [docs/ai-design-approach.md](docs/ai-design-approach.md)**, a proposal under review. It has the first test's results and the proposal: the AI decides the structure only, and all style comes from measurement.
+  Wait for the user's answers to its open questions before building.
 - Agreed so far for the AI-mode prototype (not built yet):
   - The PDF gives measured design facts (boxes, borders, radius, colours, fonts, table grid). The model writes the HTML and CSS, and may only use values from those facts.
   - After each generation the measuring report (differences against the PDF) is **shown to the user**. A repair round runs only when the user asks for it.
