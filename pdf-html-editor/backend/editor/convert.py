@@ -69,7 +69,9 @@ body { font-family: var(--font); font-size: var(--size); color: var(--ink); line
   [data-page-number="page"]::before { content: "#"; }
   [data-page-number="pages"]::before { content: "N"; }
 }
-@media print { section.page { width: auto !important; } }
+/* print: nothing may stick out of the printable width, or Chrome shrinks the whole page to fit it
+   (text boxes are slightly wider than their glyphs, so a substitute font never wraps) */
+@media print { section.page { width: calc(var(--pw) - var(--ml) - var(--mr)) !important; overflow-x: clip; } }
 /* ---- code-built blocks (positions kept as margins) ---- */
 .b { box-sizing: border-box; display: block; }
 .b-static { white-space: nowrap; }
@@ -180,6 +182,13 @@ def code_draft(layout: dict, crop_src: Callable[[dict], str | None], pages: list
         body = [b for b in own if b["role"] == "body"]
         m = [float(v) for v in (p.get("margin") or [36, 36, 36, 36])]
         x0, x1 = m[3], p["width"] - m[1]
+        # A panel reaching into the bottom margin (a card fragment, a shadow) would make the page taller
+        # than the sheet: on screen it drags the footer down, in print it adds a page. Chrome cannot paint
+        # into the margin anyway, so the part below the body area is left out.
+        floor = float(p["height"]) - m[2]
+        for b in body:
+            if b["kind"] == "box" and b["bbox"][3] > floor:
+                b["bbox"] = [*b["bbox"][:3], max(b["bbox"][1], floor)]
         top = g.nest(body)
         groups, cur, size = [], [], 0
         for band in _bands(top):
@@ -205,7 +214,7 @@ def code_draft(layout: dict, crop_src: Callable[[dict], str | None], pages: list
         regs = []
         for role in ("header", "footer"):
             items = [b for b in own if b["role"] == role]
-            h = g.region_html(items, role, f"p{n}") if items else ""
+            h = g.region_html(items, role, f"p{n}", (float(p["width"]), float(p["height"]), m)) if items else ""
             if h:
                 regs.append(h)
         regions[n] = "".join(regs)

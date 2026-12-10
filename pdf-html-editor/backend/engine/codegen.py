@@ -192,15 +192,18 @@ def _inside(inner, outer, share=0.7) -> bool:
 
 
 def _bands(blocks, tol=1.0):
+    """Rows of blocks that overlap vertically. Items that start on the same line always share a row, even
+    when they are thinner than the overlap tolerance (the segments of one table rule, 1pt tall, would
+    otherwise each become a row of their own and stack: +3pt per table line)."""
     bands: list[list[dict]] = []
-    bottom = None
+    bottom = top = None
     for b in sorted(blocks, key=lambda b: (b["bbox"][1], b["bbox"][0])):
-        if bands and b["bbox"][1] < bottom - tol:
+        if bands and (b["bbox"][1] < bottom - tol or b["bbox"][1] <= top + 0.5):
             bands[-1].append(b)
             bottom = max(bottom, b["bbox"][3])
         else:
             bands.append([b])
-            bottom = b["bbox"][3]
+            bottom, top = b["bbox"][3], b["bbox"][1]
     return bands
 
 
@@ -249,15 +252,21 @@ class _Gen:
                 text = _TOKEN.sub("", text)
             lines = text.split("\n")
             body = "<br>".join(html.escape(line) for line in lines)
-            return (f'<div class="b b-text b-static"{tag_id} style="{self.text_geo(b, frame_x0, len(lines))}; '
+            return (f'<div class="b b-text b-static"{tag_id}{self.baseline_attr(b)} style="{self.text_geo(b, frame_x0, len(lines))}; '
                     f'{text_css(st, self.shipped, self.base)}">{body}</div>')
         if kind == "field":
-            return (f'<div class="b b-text"{tag_id} style="{self.text_geo(b, frame_x0, 1)}; '
+            return (f'<div class="b b-text"{tag_id}{self.baseline_attr(b)} style="{self.text_geo(b, frame_x0, 1)}; '
                     f'{text_css(st, self.shipped, self.base)}">{self.field_html(b)}</div>')
         if kind == "rule":
             col = _color(st.get("color")) or "#000000"
-            return (f'<div class="b b-rule" style="{geo}; border-top: {_pt(max(0.25, float(st.get("thickness") or 1)))} '
-                    f'solid {col}"></div>')
+            t = max(0.25, float(st.get("thickness") or 1))
+            # A rule must take exactly its measured height in the flow. A stroked line has a zero-height
+            # bbox, and its thickness is drawn around it; a 1pt border per line would push everything
+            # below down by 1pt, adding up over a ruled table or a form.
+            bh = max(0.0, y1 - y0)
+            off = max(0.0, (t - bh) / 2)
+            return (f'<div class="b b-rule" style="{geo}; height: 0; border-top: {_pt(t)} solid {col}; '
+                    f'margin-top: {_pt(-off)}; margin-bottom: {_pt(bh - t + off)}"></div>')
         h = f"height: {_pt(y1 - y0)}"
         if kind == "crop":
             src = self.crop_src(b)
@@ -281,7 +290,9 @@ class _Gen:
             return self.cards_html(b, geo, tag_id)
         if kind == "box":
             kids = b.get("_children") or []
-            inner = self.stack(kids, x0, y0, x1) if kids else ""
+            # children are laid out from the content box, which starts inside the border
+            bw = float(st.get("border_width") or 0) if st.get("border_color") else 0.0
+            inner = self.stack(kids, x0 + bw, y0 + bw, x1 - bw) if kids else ""
             return (f'<div class="b b-box"{tag_id} style="{geo}; min-height: {_pt(y1 - y0)}; {box_css(st)}">'
                     f'{inner}</div>')
         raise AssertionError(kind)
@@ -290,10 +301,19 @@ class _Gen:
         """Text keeps the original line pitch (so pages don't grow because the browser's default
         line-height differs) and a little extra width (a substitute font may run wider)."""
         x0, y0, x1, y1 = b["bbox"]
-        size = float((b.get("style") or {}).get("size") or self.base.get("size") or 10)
+        st = b.get("style") or {}
+        size = float(st.get("size") or self.base.get("size") or 10)
         pitch = max(size * 0.95, min(size * 2.5, (y1 - y0) / max(1, nlines)))
         return (f"margin-left: {_pt(max(0.0, x0 - frame_x0))}; width: {_pt((x1 - x0) * 1.04 + 1)}; "
                 f"line-height: {_pt(pitch)}")
+
+    @staticmethod
+    def baseline_attr(b) -> str:
+        """The PDF's first baseline, in pt below the top of the page. editor.baselines measures where the
+        browser really puts it (fonts round their metrics to pixels, borders and margins add up) and
+        moves the glyphs there."""
+        bl = b.get("baseline")
+        return f' data-bl="{float(b["bbox"][1]) + float(bl):.2f}"' if isinstance(bl, (int, float)) else ""
 
     def field_html(self, b) -> str:
         f = b.get("field") or {}
@@ -463,7 +483,42 @@ class _Gen:
                 parent[b["id"]]["_children"].append(b)
         return [b for b in live if b["id"] not in parent]
 
-    def region_html(self, items: list[dict], role: str, page_name: str | None) -> str:
+    @staticmethod
+    def slot_geometry(bs: list[dict], slot: str, role: str, geom) -> tuple[str, str]:
+        """Exact placement of a header/footer slot, as declarations that mean the same in the screen grid
+        and in Chrome's @page margin boxes (both honour margin-left/right, also negative, and
+        vertical-align: top + padding-top there). -> (css, data-bl attribute).
+        geom = (page width, page height, [top, right, bottom, left] margins) in pt."""
+        pw, ph, m = geom
+        x0 = min(b["bbox"][0] for b in bs)
+        x1 = max(b["bbox"][2] for b in bs)
+        # Chrome shares the margin area out between the left/center/right boxes by their content, so a
+        # margin on one box moves the others: an explicit width makes each one land on its own. Slack
+        # for a substitute font, anchored on the side the text is aligned to.
+        width = f"width: {_pt((x1 - x0) * 1.2 + 6)}"
+        if slot == "left":
+            css = [f"margin-left: {_pt(x0 - m[3])}", width, "text-align: left"]
+        elif slot == "right":
+            css = [f"margin-right: {_pt(pw - m[1] - x1)}", width, "text-align: right"]
+        else:   # a centred box moves by half of a one-sided margin
+            dx = (x0 + x1) / 2 - (m[3] + (pw - m[3] - m[1]) / 2)
+            css = [f"margin-left: {_pt(2 * dx)}" if dx >= 0 else f"margin-right: {_pt(-2 * dx)}", width,
+                   "text-align: center"]
+        first = min(bs, key=lambda b: (b["bbox"][1], b["bbox"][0]))
+        bl = first.get("baseline")
+        if not isinstance(bl, (int, float)):
+            return "; ".join(css), ""
+        # anchored to the page edge the region touches: that edge is exact in print, while the inner
+        # edge of a margin box is rounded to whole pixels (a footer printed 1px low from the top)
+        css += (["align-self: start", "vertical-align: top"] if role == "header"
+                else ["align-self: end", "vertical-align: bottom"]) + ["line-height: 1.2"]
+        # one line in the PDF stays one line: Chrome narrows margin boxes and would wrap it
+        if all("\n" not in str(b.get("text") or "") and b["bbox"][3] - b["bbox"][1]
+               < 1.8 * float((b.get("style") or {}).get("size") or 10) for b in bs):
+            css.append("white-space: nowrap")
+        return "; ".join(css), f' data-bl="{first["bbox"][1] + float(bl):.2f}"'
+
+    def region_html(self, items: list[dict], role: str, page_name: str | None, geom=None) -> str:
         by_slot: dict[str, list[dict]] = defaultdict(list)
         for b in items:
             slot = b.get("slot") if b.get("slot") in ("left", "center", "right") else "center"
@@ -491,6 +546,10 @@ class _Gen:
                 "font-weight: 700" if int(st.get("weight") or 400) >= 600 else "",
                 f"color: {st['color']}" if _color(st.get("color")) else "",
                 f"letter-spacing: {_pt(st['letter_spacing'])}" if st.get("letter_spacing") else "", edge) if x)
+            bl_attr = ""
+            if geom:
+                place, bl_attr = self.slot_geometry(bs, slot, role, geom)
+                css = f"{css}; {place}" if css else place
             if st.get("font"):
                 self.used_fonts.add(st["font"])
             pics = [b for b in bs if b["kind"] in ("crop", "image")]
@@ -517,7 +576,7 @@ class _Gen:
                     elif b["kind"] == "text":
                         parts.append(self.token_html(str(b.get("text") or "").replace("\n", " ")))
                 inner = " ".join(parts)
-            spans.append(f'<span data-slot="{slot}" style="{css}">{inner}</span>')
+            spans.append(f'<span data-slot="{slot}"{bl_attr} style="{css}">{inner}</span>')
         if not spans:
             return ""
         tag = "header" if role == "header" else "footer"
@@ -538,6 +597,9 @@ class _Gen:
     def font_faces(self) -> tuple[str, list[Path]]:
         css, files = [], []
         want = set(self.used_fonts) | {self.base.get("font") or "Noto Sans", "Noto Sans"}
+        # font_stack() falls back to a shipped family (Noto Sans Mono for monospace fonts): load it too,
+        # or the browser skips it and uses a system font with other widths (Consolas is ~8% narrower)
+        want |= {"Noto Sans Mono" if _generic(f) == "monospace" else "Noto Sans" for f in list(want)}
         for fam in sorted(want):
             for weight, style, path in self.shipped.get(fam, []):
                 files.append(path)

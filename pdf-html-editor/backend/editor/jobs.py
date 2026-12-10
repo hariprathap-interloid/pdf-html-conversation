@@ -246,6 +246,14 @@ class Jobs:
         st.save_json(pid, "pages", {str(p["number"]): p for p in draft.pages})
         meta = st.meta(pid)
         doc = convert.assemble(draft, {}, meta.get("name") or "document")
+        try:
+            from .baselines import align
+            t1 = time.time()
+            doc, moved = align(doc, d / "files")
+            job.log(f"text placed on the PDF's baselines ({moved} blocks adjusted, {time.time() - t1:.1f}s)")
+        except Exception as e:  # noqa: BLE001 - the document is still complete, only less exact
+            job.log(f"could not align text baselines ({type(e).__name__}: {e}); text may sit up to "
+                    "a fifth of its size lower than in the PDF", "warn")
         st.save_document(pid, doc, note="code conversion")
         job.doc_rev += 1
         st.update_meta(pid, converted=True, step=max(3, meta.get("step", 1)), mode=mode)

@@ -20,6 +20,7 @@ from __future__ import annotations
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
+from statistics import median
 from typing import Any
 
 import pdfplumber
@@ -80,7 +81,7 @@ def _style_of(w) -> dict:
 
 
 def _key(st):
-    return (st["font"], st["size"], st["weight"], st["italic"], st["color"])
+    return (st["font"], st["size"], st["weight"], st["italic"], st["color"], st.get("letter_spacing"))
 
 
 def text_segments(page, ox, oy) -> tuple[list[dict], list[list[float]]]:
@@ -88,7 +89,7 @@ def text_segments(page, ox, oy) -> tuple[list[dict], list[list[float]]]:
     Returns (segments, boxes of non-upright text)."""
     try:
         words = page.extract_words(extra_attrs=["fontname", "size", "non_stroking_color"],
-                                   keep_blank_chars=False, use_text_flow=False)
+                                   keep_blank_chars=False, use_text_flow=False, return_chars=True)
     except Exception:  # noqa: BLE001 - odd colour spaces etc.: fall back to style-less words
         words = page.extract_words()
     rotated, rows = [], []
@@ -97,14 +98,28 @@ def text_segments(page, ox, oy) -> tuple[list[dict], list[list[float]]]:
             rotated.append(_shift([w["x0"], w["top"], w["x1"], w["bottom"]], ox, oy))
             continue
         st = _style_of(w)
+        # a short word's gaps may all be kerning pairs ("T.", "AV", "To"), not tracking: only words with
+        # enough letters, where kerned pairs are a minority, say anything about the letter spacing
+        gaps = _letter_gaps(w)
+        if len(gaps) < TRACK_MIN_GAPS:
+            gaps = []
+        track = median(gaps) if gaps else None
         bb = _shift([w["x0"], w["top"], w["x1"], w["bottom"]], ox, oy)
+        base = _baseline(w, bb)
         for r in rows:
-            if _key(r["style"]) == _key(st) and abs(r["bb"][1] - bb[1]) < st["size"] * 0.45:
-                r["words"].append((bb, w["text"]))
+            if (_key(r["style"]) == _key(st) and abs(r["bb"][1] - bb[1]) < st["size"] * 0.45
+                    and (track is None or r["track"] is None or abs(r["track"] - track) < 0.15)):
+                r["words"].append((bb, w["text"], base))
+                r["gaps"].extend(gaps)
+                r["track"] = median(r["gaps"]) if len(r["gaps"]) >= TRACK_MIN_GAPS else None
                 r["bb"][1] = min(r["bb"][1], bb[1])
                 break
         else:
-            rows.append({"style": st, "bb": list(bb), "words": [(bb, w["text"])]})
+            rows.append({"style": st, "bb": list(bb), "words": [(bb, w["text"], base)], "gaps": list(gaps),
+                         "track": track})
+    for r in rows:   # letter spacing (PDF Tc == CSS letter-spacing; see tests: tracking sample)
+        if r["track"] is not None and abs(r["track"]) >= LETTER_SPACING_MIN:
+            r["style"]["letter_spacing"] = round(r["track"], 2)
     segs = []
     for r in rows:
         ws = sorted(r["words"], key=lambda t: t[0][0])
@@ -121,11 +136,33 @@ def text_segments(page, ox, oy) -> tuple[list[dict], list[list[float]]]:
     return segs, rotated
 
 
+LETTER_SPACING_MIN = 0.05   # pt; below this a line is set without tracking (output stays unchanged)
+TRACK_MIN_GAPS = 3          # letter gaps needed before a word or line has a letter spacing of its own
+
+
+def _letter_gaps(word: dict) -> list[float]:
+    """Gaps between consecutive letters of one word. The char box is the glyph's advance width, so
+    the gap is exactly the PDF's character spacing (Tc), which is CSS letter-spacing."""
+    cs = word.get("chars") or []
+    return [b["x0"] - a["x1"] for a, b in zip(cs, cs[1:]) if a.get("text", "").strip() and b.get("text", "").strip()]
+
+
+def _baseline(word: dict, bb: list[float]) -> float | None:
+    """Where the word's baseline is (top-down page coordinates, like bb). The text matrix holds the
+    exact baseline; the char box around it depends on the font's declared descent, which varies."""
+    cs = word.get("chars") or []
+    if not cs or not cs[0].get("matrix") or "y1" not in cs[0]:
+        return None
+    c = cs[0]
+    return bb[1] + (c["top"] - word["top"]) + (float(c["y1"]) - float(c["matrix"][5]))
+
+
 def _seg(items, style):
-    bbs = [b for b, _ in items]
-    return {"text": " ".join(t for _, t in items),
+    bbs = [it[0] for it in items]
+    bases = [it[2] for it in items if len(it) > 2 and it[2] is not None]
+    return {"text": " ".join(it[1] for it in items),
             "bbox": [min(b[0] for b in bbs), min(b[1] for b in bbs), max(b[2] for b in bbs), max(b[3] for b in bbs)],
-            "style": dict(style)}
+            "style": dict(style), "baseline": median(bases) if bases else None}
 
 
 def paragraphs(segs: list[dict]) -> list[dict]:
@@ -157,8 +194,11 @@ def paragraphs(segs: list[dict]) -> list[dict]:
     out = []
     for p in paras:
         al = Counter(p["aligns"]).most_common(1)[0][0] if p["aligns"] else "left"
+        first = p["lines"][0].get("baseline")
         out.append({"text": "\n".join(ln["text"] for ln in p["lines"]), "bbox": [round(v, 1) for v in p["bbox"]],
-                    "style": {**p["style"], "align": al}})
+                    "style": {**p["style"], "align": al},
+                    # first baseline below the block's top: codegen puts the browser's baseline there
+                    "baseline": round(first - p["bbox"][1], 2) if first is not None else None})
     return out
 
 
@@ -208,6 +248,39 @@ def seen_color(img, bb, scale: float, declared: str | None = None) -> tuple[str 
     return hexed, n / len(px), 0.0
 
 
+def mean_color(img, bb, scale: float) -> tuple[int, int, int] | None:
+    if img is None:
+        return None
+    x0, y0, x1, y1 = (int(round(v * scale)) for v in (bb[0] + 1.5, bb[1] + 1.5, bb[2] - 1.5, bb[3] - 1.5))
+    x0, y0, x1, y1 = max(0, x0), max(0, y0), min(img.width, x1), min(img.height, y1)
+    if x1 - x0 < 2 or y1 - y0 < 2:
+        return None
+    from PIL import ImageStat
+    return tuple(int(round(v)) for v in ImageStat.Stat(img.crop((x0, y0, x1, y1))).mean[:3])
+
+
+SHADOW_RING_SHARE = 0.4  # share of the ring that shows the page colour for an outer box to be a shadow
+RING_MIN_PX = 200
+
+
+def ring_page_share(img, bb, kids: list[list[float]], scale: float, page_rgb=(255, 255, 255)) -> float | None:
+    """Share of the pixels between a box's edge and the boxes inside it that show the page colour.
+    A drop shadow is drawn as a bigger dark rect under a card through a soft mask: pdfplumber reports
+    it as a solid rect, but around the card it fades into the page. A real panel shows its own colour
+    there. None when there is no ring to look at."""
+    if img is None or not kids:
+        return None
+    step = max(1, int(round(scale)))
+    near = total = 0
+    for y in range(max(0, int(bb[1] * scale)), min(img.height, int(bb[3] * scale)), step):
+        for x in range(max(0, int(bb[0] * scale)), min(img.width, int(bb[2] * scale)), step):
+            if any(k[0] * scale <= x <= k[2] * scale and k[1] * scale <= y <= k[3] * scale for k in kids):
+                continue
+            total += 1
+            near += sum(abs(a - b) for a, b in zip(img.getpixel((x, y)), page_rgb)) <= 24
+    return near / total if total >= RING_MIN_PX else None
+
+
 def drawings(page, ox, oy, W, H, img=None, scale: float = 1.0) -> tuple[list[dict], list[dict], str | None, list[list[float]]]:
     """-> (boxes, rules, page background colour, small marks). Marks are icons, checkboxes, ticks and
     other small vector art: they become pictures, since HTML has no element for them."""
@@ -224,7 +297,9 @@ def drawings(page, ox, oy, W, H, img=None, scale: float = 1.0) -> tuple[list[dic
             continue
         fill = to_hex(o.get("non_stroking_color")) if o.get("fill") else None
         stroke = to_hex(o.get("stroking_color")) if o.get("stroke") else None
-        if fill in WHITE and stroke in WHITE:
+        # a pattern fill (hatching, tiles) has no colour of its own: read it from the page below
+        pattern = bool(o.get("fill")) and fill is None
+        if fill in WHITE and stroke in WHITE and not pattern:
             continue
         bb = _clip(_shift(_bbox(o), ox, oy), W, H)
         w, h = bb[2] - bb[0], bb[3] - bb[1]
@@ -246,17 +321,35 @@ def drawings(page, ox, oy, W, H, img=None, scale: float = 1.0) -> tuple[list[dic
             if all(abs(a - c) < 4 for a, c in zip(b["bbox"], bb)):
                 if fill:
                     b["fill"], b["bbox"] = fill, bb
+                if pattern:
+                    b["pattern"] = True
                 if stroke not in WHITE:
                     b["stroke"], b["stroke_width"] = stroke, lw
                 break
         else:
             boxes.append({"bbox": bb, "fill": fill, "stroke": stroke if stroke not in WHITE else None,
-                          "stroke_width": lw, "radius": 0 if o.get("object_type") == "rect" else 4})
+                          "stroke_width": lw, "radius": 0 if o.get("object_type") == "rect" else 4,
+                          "pattern": pattern})
     for ln in page.lines:
         if abs(ln["top"] - ln["bottom"]) < 1.2 and ln["width"] >= 15:
             bb = _clip(_shift(_bbox(ln), ox, oy), W, H)
             rules.append({"bbox": bb, "color": to_hex(ln.get("stroking_color")) or "#000000",
                           "thickness": round(float(ln.get("linewidth") or 1), 2)})
+    # drop shadows: an outer filled box whose ring around the boxes inside it shows the page
+    page_rgb = tuple(int(background[i:i + 2], 16) for i in (1, 3, 5)) if background else (255, 255, 255)
+    for b in boxes:
+        if not b["fill"] or b["fill"] in WHITE:
+            continue
+        kids = [c["bbox"] for c in boxes if c is not b and c["bbox"] != b["bbox"] and mostly_inside(c["bbox"], b["bbox"], 0.95)]
+        share = ring_page_share(img, b["bbox"], kids, scale, page_rgb)
+        if share is not None and share >= SHADOW_RING_SHARE:
+            b["fill"], b["shadow"] = None, True
+    # pattern fills: the average colour they show (a flat tint is the closest plain CSS fill)
+    for b in boxes:
+        if b.get("pattern") and not b["fill"]:
+            mean = mean_color(img, b["bbox"], scale)
+            if mean and sum(255 - v for v in mean) > 6:
+                b["fill"] = "#%02X%02X%02X" % mean
     # trust the pixels: a shadow drawn as a big translucent dark rect, or a hatched placeholder,
     # is reported by pdfplumber as its solid base colour
     for b in boxes:
@@ -435,7 +528,8 @@ def _page_layout(page, n, total, new_id, warnings, img=None) -> tuple[dict, list
         if not covered(r["bbox"]):
             add("rule", r["bbox"], style={"color": r["color"], "thickness": r["thickness"]})
     for p in paras:
-        add("text", p["bbox"], text=p["text"], style=p["style"])
+        extra = {"baseline": p["baseline"]} if p.get("baseline") is not None else {}
+        add("text", p["bbox"], text=p["text"], style=p["style"], **extra)
     info = {"number": n, "width": round(W, 1), "height": round(H, 1)}
     if background:
         info["background"] = background

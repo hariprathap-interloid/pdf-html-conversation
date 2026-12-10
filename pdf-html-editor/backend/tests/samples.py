@@ -55,6 +55,46 @@ td.n, th.n { text-align: right; }
 </body></html>"""
 
 
+TRACKING = """<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@page { size: A4; margin: 20mm; } body { font-family: sans-serif; font-size: 12pt; }
+p { margin: 0 0 14pt; } .mono { font-family: monospace; font-size: 9pt; }
+</style></head><body>
+<p style="letter-spacing: 0">Normal spacing line for calibration</p>
+<p style="letter-spacing: 2pt">WIDE TRACKED HEADING</p>
+<p style="letter-spacing: -1pt">Tight negative tracking here</p>
+<p class="mono" style="letter-spacing: 0.5pt">MONO LABEL WITH HALF POINT</p>
+<p class="mono">MONO LABEL WITHOUT TRACKING</p>
+</body></html>"""
+TRACKING_EXPECT = [0.0, 2.0, -1.0, 0.5, 0.0]   # letter-spacing of each line above, in pt
+
+
+# A footer whose text sits outside the body's left/right edges, and cards with soft drop shadows
+# (Chrome prints a blurred box-shadow as a bigger dark rect under the card, through a soft mask).
+CARDS = """<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@page { size: A4; margin: 60pt 60pt 60pt 60pt;
+  @bottom-left { content: "Confidential sample footer"; font: 8pt sans-serif; margin-left: -30pt; }
+  @bottom-right { content: "Page " counter(page); font: 8pt sans-serif; white-space: nowrap; margin-right: -30pt; } }
+body { font-family: sans-serif; font-size: 10pt; margin: 0; }
+.card { border: 1pt solid #DDE3E8; border-radius: 4pt; padding: 10pt 12pt; margin: 0 0 24pt;
+  box-shadow: 0 4pt 14pt rgba(20, 28, 28, .14); background: #fff; }
+h1 { font-size: 20pt; margin: 0 0 18pt; }
+</style></head><body>
+<h1>Shadowed cards</h1>
+<div class="card"><b>Client</b><br>Harbour Supply Co, Unit 4 Dock Road</div>
+<div class="card"><b>Property</b><br>Warehouse, 2,400 square metres, built 1998</div>
+<div class="card" style="page-break-before: always"><b>Notes</b><br>Second page card</div>
+</body></html>"""
+CARDS_FOOTER = ("Confidential", "Page")
+
+
+def make_cards(path: Path) -> Path:
+    return _print(CARDS, path)
+
+
+def make_tracking(path: Path) -> Path:
+    return _print(TRACKING, path)
+
+
 def make_report(path: Path) -> Path:
     return _print(REPORT, path)
 
@@ -92,5 +132,6 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     out = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
     out.mkdir(parents=True, exist_ok=True)
-    for name, fn in (("report", make_report), ("invoice", make_invoice), ("scanned", make_scanned)):
+    for name, fn in (("report", make_report), ("invoice", make_invoice), ("scanned", make_scanned),
+                     ("tracking", make_tracking), ("cards", make_cards)):
         print(fn(out / f"{name}.pdf"))
