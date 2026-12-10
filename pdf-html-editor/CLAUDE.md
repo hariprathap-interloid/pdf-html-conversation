@@ -16,6 +16,18 @@ Steps 4–6 are shown in the UI as the next phase: JSON mapping, live data previ
 - **Code only mode is frozen.** Do not enhance it further. Keep it working as it is; the "Design fidelity" notes below are a record, not a to-do list.
 - **The focus is AI mode:** the user wants the AI path to produce a pixel-perfect HTML design from the PDF.
 - **Discuss the approach with the user before building anything** for AI mode.
+- Agreed so far for the AI-mode prototype (not built yet):
+  - The PDF gives measured design facts (boxes, borders, radius, colours, fonts, table grid). The model writes the HTML and CSS, and may only use values from those facts.
+  - After each generation the measuring report (differences against the PDF) is **shown to the user**. A repair round runs only when the user asks for it.
+  - During generation the user can add their own prompt at any time (for example when repeated tries still look wrong). It is sent together with the measured differences.
+  - It must work for **any digital PDF** (scanned PDFs are out of scope), not just the user's commercial PDF and our samples.
+  - Prove it first with the installed qwen3:8b / qwen2.5vl:7b. A bigger model comes later if the prototype works, so the model is only a setting.
+  - The models run on the user's laptop: Ollama at http://127.0.0.1:11434 with `qwen2.5-coder:14b` and `qwen2.5vl:7b`.
+    The laptop has a Core Ultra 9 185H, 31.4 GB RAM and Arc graphics (unused). The LAN PC has 15 GB RAM.
+    Measured on CPU (December 2026):
+    - coder 14B: **3.8 tok/s** output, loads in 10 s;
+    - vision 7B: **7.4 tok/s**, loads in 14 s;
+    - both stay loaded together (about 14.5 GB).
 
 ## Run
 - `start.cmd`: sets up on first run (venv, Chromium, frontend build), then serves http://127.0.0.1:8010.

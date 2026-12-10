@@ -79,15 +79,24 @@ def list_models(settings: ModelSettings, timeout: float = 5) -> list[str]:
         raise ModelError(f"cannot reach the model server at {settings.base()} ({type(e).__name__}: {e})") from None
 
 
+KEEP_ALIVE = "30m"   # a user reviewing a result must not pay a model reload (10-15 s) on every repair round
+
+
 def chat(settings: ModelSettings, system: str, user: str, *, max_output: int,
          on_token: Callable[[int, str], None] | None = None,
-         cancelled: Callable[[], bool] | None = None, timeout: float = 900) -> ChatResult:
-    """One streaming chat call. on_token(count, text_so_far) is called as output arrives."""
+         cancelled: Callable[[], bool] | None = None, timeout: float = 900,
+         model: str | None = None, images: list[str] | None = None) -> ChatResult:
+    """One streaming chat call. on_token(count, text_so_far) is called as output arrives.
+    model overrides settings.model (design and vision models); images are base64 PNG/JPEG for a vision model."""
+    msg_user: dict = {"role": "user", "content": user}
+    if images:
+        msg_user["images"] = list(images)
     body = {
-        "model": settings.model,
-        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+        "model": model or settings.model,
+        "messages": [{"role": "system", "content": system}, msg_user],
         "stream": True,
         "think": False,
+        "keep_alive": KEEP_ALIVE,
         "options": {"num_ctx": settings.num_ctx, "num_predict": max_output, "temperature": settings.temperature},
     }
     t0 = time.perf_counter()

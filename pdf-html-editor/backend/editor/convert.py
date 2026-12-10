@@ -396,8 +396,12 @@ class Check:
     notes: list[str] = field(default_factory=list)
 
 
-def sanitize(fragment: str) -> tuple[str, list[str]]:
-    """Allow-list clean-up of model HTML. Returns (html, removed things)."""
+def sanitize(fragment: str, keep_class: Callable[[str], bool] | None = None,
+             style_filter: Callable[[str], str] | None = None) -> tuple[str, list[str]]:
+    """Allow-list clean-up of model HTML. Returns (html, removed things).
+    Default: classes from VOCAB only, no style attributes. The design mode passes keep_class (its own class
+    names) and style_filter (scrubbed inline styles)."""
+    keep_class = keep_class or (lambda c: c in VOCAB)
     frag = _FENCE.sub("", fragment.strip())
     removed: list[str] = []
     if not frag:
@@ -421,12 +425,19 @@ def sanitize(fragment: str) -> tuple[str, list[str]]:
             removed.append(f"<{tag}>")
             el.tag = "div" if tag in ("main", "nav", "header", "footer") else "span"
         for a in list(el.attrib):
+            if a == "style" and style_filter is not None:
+                kept = style_filter(el.attrib[a])
+                if kept:
+                    el.attrib[a] = kept
+                else:
+                    del el.attrib[a]
+                continue
             if a not in ALLOWED_ATTRS:
                 if a not in ("style",):
                     removed.append(f"@{a}")
                 del el.attrib[a]
         if "class" in el.attrib:
-            keep = [c for c in el.attrib["class"].split() if c in VOCAB]
+            keep = [c for c in el.attrib["class"].split() if keep_class(c)]
             if keep:
                 el.attrib["class"] = " ".join(keep)
             else:
