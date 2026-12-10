@@ -1,0 +1,9 @@
+# pdf2html-ai: PDF -> HTML with a local vision model. Permissive licences only (no PyMuPDF).
+fastapi==0.166.0           # MIT
+uvicorn==0.56.0            # BSD
+python-multipart==0.0.34   # Apache-2.0
+httpx==0.29.0              # BSD
+playwright==1.65.3         # Apache-2.0   then: python -m playwright install chromium
+pdfplumber==0.11.11        # MIT  (text layer + picture positions only)
+pypdfium2==5.15.2          # Apache-2.0 / BSD  (page images)
+Pillow==13.0.0             # MIT-CMU

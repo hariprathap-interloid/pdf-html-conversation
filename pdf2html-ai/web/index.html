@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PDF → HTML (AI)</title>
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--line:#e2e5ea;--text:#1d2330;--mute:#6b7280;--blue:#2563eb;--green:#15803d;--amber:#b45309;--red:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.45 system-ui,Segoe UI,Arial,sans-serif;color:var(--text);background:var(--bg);height:100vh;display:flex;flex-direction:column}
+button,select,input,textarea{font:inherit}
+button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 11px;cursor:pointer}
+button:hover{border-color:#9ca3af}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button.danger{color:var(--red)}
+button:disabled{opacity:.45;cursor:default}
+select{border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:#fff;max-width:260px}
+header{display:flex;gap:8px;align-items:center;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:15px;margin:0 10px 0 0}
+.sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.muted{color:var(--mute)}
+#steps{display:flex;gap:4px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto}
+.step{flex:1;min-width:110px;border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:#fafafa}
+.step b{display:block;font-size:12px}
+.step span{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.step.running{border-color:var(--blue);background:#eff6ff}.step.running b::after{content:" …";color:var(--blue)}
+.step.done{border-color:#bbf7d0;background:#f0fdf4}
+.step.failed{border-color:#fecaca;background:#fef2f2}
+main{flex:1;display:grid;grid-template-columns:1fr 430px;min-height:0}
+#left{overflow:auto;padding:12px 14px}
+#right{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;gap:4px;margin-bottom:10px}
+.tabs button.on{background:var(--text);color:#fff;border-color:var(--text)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-bottom:12px}
+.card.sel{outline:2px solid var(--blue)}
+.card-h{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.card-h .title{font-weight:600}
+.badge{font-size:11px;padding:1px 8px;border-radius:10px;background:#e5e7eb;color:#374151;white-space:nowrap}
+.b-matches{background:#dcfce7;color:var(--green)}.b-close{background:#fef3c7;color:var(--amber)}
+.b-different,.b-check-failed,.b-error{background:#fee2e2;color:var(--red)}
+.b-running,.b-queued{background:#dbeafe;color:var(--blue)}.b-blank{background:#f3f4f6;color:#9ca3af}
+.pill{font-size:11px;padding:1px 7px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:#fff}
+.pill.on{border-color:var(--blue);color:var(--blue);font-weight:600}
+.pill.cur::after{content:" ✓";color:var(--green)}
+.imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px}
+.imgs figure{margin:0}
+.imgs figcaption{font-size:11px;color:var(--mute);margin-bottom:3px}
+.imgs img{width:100%;border:1px solid var(--line);background:#fff;display:block;cursor:zoom-in}
+.imgs .empty{border:1px dashed var(--line);color:var(--mute);font-size:11px;display:flex;align-items:center;justify-content:center;min-height:60px;text-align:center;padding:6px}
+.legend i{display:inline-block;width:9px;height:9px;margin:0 3px 0 6px;vertical-align:middle}
+details{border-top:1px solid var(--line);padding:6px 10px}
+details summary{cursor:pointer;font-weight:600;font-size:12px}
+details summary small{font-weight:400;color:var(--mute)}
+pre{white-space:pre-wrap;word-break:break-word;background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:8px;margin:6px 0;max-height:340px;overflow:auto;font:12px/1.4 Consolas,monospace}
+.problems{margin:6px 0;padding-left:18px;color:var(--red)}
+.okline{color:var(--green);margin:6px 0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:6px 0}
+.stats b{color:var(--text)}
+.steer{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--line);align-items:flex-start}
+.steer textarea{flex:1;min-height:34px;height:34px;resize:vertical;border:1px solid var(--line);border-radius:6px;padding:6px}
+#live{padding:10px 12px;border-bottom:1px solid var(--line)}
+#live h3,#logbox h3{margin:0 0 6px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+#liveText{max-height:230px;min-height:60px}
+#logbox{flex:1;display:flex;flex-direction:column;min-height:0;padding:10px 12px}
+#log{flex:1;overflow:auto;font:12px/1.45 Consolas,monospace;background:#0f172a;color:#cbd5e1;border-radius:6px;padding:8px}
+#log div{padding:1px 0;white-space:pre-wrap;word-break:break-word}
+#log .warn{color:#fbbf24}#log .error{color:#f87171}
+#log .t{color:#64748b}#log .s{color:#7dd3fc}#log .p{color:#c4b5fd;cursor:pointer;text-decoration:underline}
+#docFrame{width:100%;height:calc(100vh - 190px);border:1px solid var(--line);border-radius:8px;background:#e5e7eb}
+.sbs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sbs img,.sbs iframe{width:100%;border:1px solid var(--line);background:#fff}
+.sbs iframe{height:calc(100vh - 220px)}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}
+#zoom img{max-width:95vw;max-height:95vh;background:#fff}
+#empty{padding:40px;text-align:center;color:var(--mute)}
+.warnbox{background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:6px 10px;border-radius:6px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>PDF → HTML <span class="muted">(AI)</span></h1>
+  <label><button onclick="pickFile.click()">Upload PDF</button><input id="pickFile" type="file" accept="application/pdf" hidden></label>
+  <button onclick="makeSample()">Generate sample PDF</button>
+  <select id="projSel" title="Projects"></select>
+  <button class="danger" onclick="delProject()" title="Delete this project">✕</button>
+  <span class="sep"></span>
+  <span class="muted">Ollama</span><input id="hostInp" list="hostList" style="width:190px;border:1px solid var(--line);border-radius:6px;padding:4px 6px" title="Ollama address: the LAN PC or this laptop">
+  <datalist id="hostList"><option value="http://192.168.1.28:11434">LAN PC</option><option value="http://127.0.0.1:11434">this laptop</option></datalist>
+  <span class="muted">Model</span><select id="modelSel"></select>
+  <span id="modelNote" class="muted"></span>
+  <span class="sep"></span>
+  <button class="primary" id="btnConvert" onclick="convertAll()">Convert all parts</button>
+  <button id="btnCancel" onclick="cancelAll()">Cancel</button>
+  <button onclick="download()">Download HTML</button>
+</header>
+<div id="steps"></div>
+<main>
+  <section id="left">
+    <div class="tabs">
+      <button data-tab="parts" class="on">Parts</button>
+      <button data-tab="doc">Document</button>
+      <button data-tab="sbs">PDF vs HTML</button>
+    </div>
+    <div id="tab-parts"><div id="empty">Upload a PDF or generate a sample to start.</div><div id="parts"></div></div>
+    <div id="tab-doc" hidden><iframe id="docFrame"></iframe></div>
+    <div id="tab-sbs" hidden><div class="sbs" id="sbs"></div></div>
+  </section>
+  <aside id="right">
+    <div id="live">
+      <h3><span>Now running</span><span id="liveMeta" class="muted"></span></h3>
+      <div id="liveWhat" class="muted">Idle</div>
+      <pre id="liveText"></pre>
+      <div id="queue" class="muted"></div>
+    </div>
+    <div id="logbox">
+      <h3><span>Execution log</span>
+        <span><select id="logFilter"><option value="">all</option><option value="warn">warnings + errors</option><option value="error">errors</option></select></span></h3>
+      <div id="log"></div>
+    </div>
+  </aside>
+</main>
+<div id="zoom" onclick="this.style.display='none'"><img></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const api = async (url, opt = {}) => {
+  const r = await fetch(url, opt);
+  if (!r.ok) { const t = await r.text(); throw new Error(`${r.status}: ${t}`); }
+  return r.json();
+};
+const post = (url, body) => api(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body ?? {})});
+
+const STEP_NAMES = {upload:"1 Upload", render:"2 Page images", text:"3 Text + pictures", split:"4 Split into parts",
+  ai:"5 AI writes HTML+CSS", check:"6 Content checks", compare:"7 Render + compare", assemble:"8 Assemble document"};
+
+let pid = localStorage.getItem("pid"), state = null, logSince = 0, logItems = [];
+let viewAttempt = {}, cardSig = {}, openDetails = new Set(), liveInfo = null, docStamp = 0;
+
+// ---------- projects ----------
+async function loadProjects(select) {
+  const list = await api("/api/projects");
+  $("#projSel").innerHTML = `<option value="">— choose project —</option>` +
+    list.map(p => `<option value="${p.id}">${esc(p.name)} · ${new Date(p.created*1000).toLocaleString()}</option>`).join("");
+  if (select) pid = select;
+  if (pid && !list.some(p => p.id === pid)) pid = null;
+  $("#projSel").value = pid || "";
+}
+$("#projSel").onchange = e => openProject(e.target.value);
+function openProject(id) {
+  pid = id || null; localStorage.setItem("pid", pid || "");
+  state = null; logSince = 0; logItems = []; cardSig = {}; viewAttempt = {}; docStamp = 0;
+  $("#parts").innerHTML = ""; $("#log").innerHTML = "";
+  refresh();
+}
+$("#pickFile").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const fd = new FormData(); fd.append("file", f);
+  const r = await api("/api/projects", {method: "POST", body: fd});
+  e.target.value = "";
+  await loadProjects(r.id); openProject(r.id);
+};
+async function makeSample() {
+  $("#liveWhat").textContent = "Generating the sample PDF in Chromium…";
+  const r = await post("/api/sample");
+  await loadProjects(r.id); openProject(r.id);
+}
+async function delProject() {
+  if (!pid) return;
+  await api(`/api/projects/${pid}`, {method: "DELETE"});
+  pid = null; await loadProjects(); openProject(null);
+}
+
+// ---------- models ----------
+async function loadModels() {
+  const [m, s] = await Promise.all([api("/api/models"), api("/api/settings")]);
+  $("#hostInp").value = s.ollama;
+  if (!m.ok) { $("#modelSel").innerHTML = ""; $("#modelNote").innerHTML = `<span style="color:var(--red)">${esc(m.error)}</span>`; return; }
+  $("#modelSel").innerHTML = m.models.map(x =>
+    `<option value="${esc(x.name)}" ${x.vision ? "" : "disabled"}>${esc(x.name)} · ${x.size_gb} GB${x.vision ? " · vision" : " · text only"}</option>`).join("");
+  $("#modelSel").value = s.model;
+  $("#hostInp").value = s.ollama;
+  $("#modelNote").textContent = m.models.some(x => x.name === s.model) ? "" : `(${s.model} not installed)`;
+}
+$("#modelSel").onchange = e => post("/api/settings", {model: e.target.value});
+$("#hostInp").onchange = async e => {
+  $("#modelNote").textContent = "connecting…";
+  await post("/api/settings", {ollama: e.target.value.trim().replace(/\/$/, "")});
+  await loadModels();
+  const sel = $("#modelSel");
+  if (sel.value === "" || sel.selectedOptions[0]?.disabled) {   // pick the first vision model there
+    const v = [...sel.options].find(o => !o.disabled);
+    if (v) { sel.value = v.value; await post("/api/settings", {model: v.value}); }
+  }
+};
+
+// ---------- actions ----------
+async function convertAll() { if (pid) await post(`/api/projects/${pid}/convert`, {}); refresh(); }
+async function cancelAll() { await post("/api/cancel"); refresh(); }
+function download() { if (pid) location.href = `/api/projects/${pid}/download`; }
+async function regen(partId) {
+  const note = document.getElementById(`note-${partId}`).value.trim() || null;
+  await post(`/api/projects/${pid}/convert`, {parts: [partId], note});
+  viewAttempt[partId] = undefined; refresh();
+}
+async function useAttempt(partId, i) { await post(`/api/projects/${pid}/parts/${partId}/use`, {attempt: i}); refresh(); }
+function showAttempt(partId, i) { viewAttempt[partId] = i; cardSig[partId] = null; renderParts(); }
+
+// ---------- rendering ----------
+function renderSteps() {
+  $("#steps").innerHTML = Object.entries(STEP_NAMES).map(([k, n]) => {
+    const st = state?.steps?.[k] || {status: "waiting", note: ""};
+    return `<div class="step ${st.status}" title="${esc(st.note)}"><b>${n}</b><span>${esc(st.note || st.status)}</span></div>`;
+  }).join("");
+}
+
+const file = rel => `/files/${pid}/${rel}?v=${state?.document?.updated || 0}`;
+const fig = (cap, src, extra = "") => src
+  ? `<figure><figcaption>${cap}${extra}</figcaption><img src="${src}" onclick="zoom(this.src)"></figure>`
+  : `<figure><figcaption>${cap}</figcaption><div class="empty">${extra || "not yet"}</div></figure>`;
+
+function cardHtml(p) {
+  const running = liveInfo?.part === p.id;
+  const ai = viewAttempt[p.id] ?? p.current ?? (p.attempts.length ? p.attempts.length - 1 : null);
+  const a = ai !== null && ai !== undefined ? p.attempts[ai] : null;
+  const cmp = a?.compare || {};
+  const pills = p.attempts.map((x, i) =>
+    `<span class="pill ${i === ai ? "on" : ""} ${i === p.current ? "cur" : ""}" onclick="showAttempt('${p.id}',${i})" title="${esc(x.note || "")}">attempt ${i + 1}</span>`).join("");
+  const status = running ? (liveInfo.phase || "running") : p.status;
+  const legend = `<span class="legend"><i style="background:#bebebe"></i>both<i style="background:#00aad2"></i>only PDF<i style="background:#e62828"></i>only HTML</span>`;
+  let h = `<div class="card-h"><span class="title">Page ${p.page} · part ${p.index}</span>
+    <span class="muted">${p.height.toFixed(0)}pt tall · ${p.lines.length} text items · ${p.pictures.length} pictures</span>
+    <span class="badge b-${esc(p.status)}">${esc(status)}</span>${pills}
+    ${a && a.checks && !running && ai !== p.current ? `<button onclick="useAttempt('${p.id}',${ai})">Use this attempt</button>` : ""}</div>`;
+  if (p.kind === "blank") return h + `<div class="imgs">${fig("PDF", file(p.image))}</div>`;
+  h += `<div class="imgs">${fig("PDF (what the AI sees)", file(p.image))}
+    ${fig("HTML rendered in Chromium", cmp.render ? file(cmp.render) : null, a?.error ? esc(a.error) : (running ? "model is working…" : ""))}
+    ${fig("Overlay ", cmp.overlay ? file(cmp.overlay) : null, cmp.overlay ? legend : "")}</div>`;
+  h += det(p.id, "text", `Input: text and pictures given to the AI <small>(${p.lines.length} items)</small>`,
+    `<pre>${esc(p.lines.map((l, i) => `${i + 1}. ${l}`).join("\n") || "(no text)")}${p.pictures.length ? "\n\nPICTURES:\n" + p.pictures.map(x => `${x.name}: ${x.w}x${x.h}pt`).join("\n") : ""}</pre>`);
+  if (a) {
+    h += det(p.id, "prompt", `Prompt sent <small>(attempt ${a.n}, ${esc(a.model)}${a.note ? ", with your note" : ""})</small>`,
+      `<b>System</b><pre>${esc(a.system)}</pre><b>User</b> <small class="muted">(+ the PDF image above)</small><pre>${esc(a.user)}</pre>`);
+    const raw = running && ai === p.attempts.length - 1 ? liveInfo.text : a.raw;
+    h += det(p.id, "raw", `Model answer (raw)` + (a.tokens ? ` <small>${a.tokens} tokens · ${a.seconds}s · ${a.tok_per_s} tok/s · ${a.read_seconds}s reading input${a.truncated ? " · CUT OFF" : ""}</small>` : ""),
+      `<pre id="raw-${p.id}">${esc(raw || "")}</pre>`, running);
+    if (a.checks) {
+      const c = a.checks;
+      h += det(p.id, "checks", `Checks <small>${c.ok ? "passed" : c.problems.length + " problem(s)"}</small>`,
+        c.ok ? `<div class="okline">✓ Every text item is there, nothing invented, pictures used once, no external files.</div>`
+             : `<ul class="problems">${c.problems.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`, !c.ok);
+      h += det(p.id, "code", `Parsed CSS + HTML <small>(${c.css_chars} + ${c.html_chars} chars)</small>`,
+        `<b>CSS</b><pre>${esc(a.css)}</pre><b>HTML</b><pre>${esc(a.html)}</pre>`);
+    }
+    if (cmp.layout !== undefined)
+      h += det(p.id, "cmp", `Comparison <small>${esc(cmp.verdict)}</small>`,
+        `<div class="stats"><span>Layout difference <b>${cmp.layout}</b> <small>(blocks, colours, positions; 0 = same)</small></span>
+         <span>Ink on one side only <b>${Math.round(cmp.ink_off * 100)}%</b></span><span>Detail difference <b>${cmp.detail}</b></span></div>`);
+    else if (cmp.error) h += det(p.id, "cmp", "Comparison <small>failed</small>", `<pre>${esc(cmp.error)}</pre>`, true);
+  }
+  h += `<div class="steer"><textarea id="note-${p.id}" placeholder="Optional instruction for the AI, e.g. 'the header bar is dark blue with rounded corners'">${esc(document.getElementById(`note-${p.id}`)?.value || "")}</textarea>
+    <button onclick="regen('${p.id}')">${p.attempts.length ? "Regenerate this part" : "Convert this part"}</button></div>`;
+  return h;
+}
+function det(pid_, key, summary, body, forceOpen) {
+  const k = `${pid_}:${key}`;
+  return `<details data-k="${k}" ${openDetails.has(k) || forceOpen ? "open" : ""}><summary>${summary}</summary>${body}</details>`;
+}
+document.addEventListener("toggle", e => {
+  const k = e.target.dataset?.k; if (!k) return;
+  e.target.open ? openDetails.add(k) : openDetails.delete(k);
+}, true);
+
+function renderParts() {
+  if (!state) return;
+  $("#empty").style.display = state.parts.length ? "none" : "";
+  if (!state.parts.length) $("#empty").textContent = pid ? "Preparing the PDF… see the execution log." : "Upload a PDF or generate a sample to start.";
+  const box = $("#parts");
+  for (const p of state.parts) {
+    let el = document.getElementById(`card-${p.id}`);
+    if (!el) { el = document.createElement("div"); el.className = "card"; el.id = `card-${p.id}`; box.appendChild(el); }
+    const running = liveInfo?.part === p.id;
+    const sig = JSON.stringify([p.status, p.current, p.attempts.length, p.attempts.at(-1)?.checks?.ok, p.attempts.at(-1)?.compare,
+                                viewAttempt[p.id], running, running && liveInfo.phase, state.document?.updated]);
+    if (cardSig[p.id] === sig) continue;
+    const focused = document.activeElement?.id === `note-${p.id}`;
+    el.innerHTML = cardHtml(p); cardSig[p.id] = sig;
+    if (focused) document.getElementById(`note-${p.id}`).focus();
+  }
+}
+
+function renderDoc() {
+  const u = state?.document?.updated || 0;
+  if (!pid || !state?.document || u === docStamp) return;
+  docStamp = u;
+  $("#docFrame").src = `/files/${pid}/document.html?v=${u}`;
+  $("#sbs").innerHTML = state.pages.map(pg =>
+    `<div><div class="muted">PDF page ${pg.n}</div><img src="${file(pg.image)}"></div>
+     <div><div class="muted">HTML</div><iframe src="/files/${pid}/document.html?v=${u}#"></iframe></div>`).join("");
+}
+
+function renderLog(items) {
+  const f = $("#logFilter").value, box = $("#log");
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 30;
+  for (const it of items) {
+    logItems.push(it);
+    if (f === "warn" && it.level === "info") continue;
+    if (f === "error" && it.level !== "error") continue;
+    box.insertAdjacentHTML("beforeend", logLine(it));
+  }
+  if (atBottom) box.scrollTop = box.scrollHeight;
+}
+const logLine = it => `<div class="${it.level}"><span class="t">${new Date(it.t * 1000).toLocaleTimeString()}</span> <span class="s">[${it.step}]</span>${it.part ? ` <span class="p" onclick="goPart('${it.part}')">${it.part}</span>` : ""} ${esc(it.msg)}</div>`;
+$("#logFilter").onchange = () => { const all = logItems; logItems = []; $("#log").innerHTML = ""; renderLog(all); };
+function goPart(id) {
+  document.querySelector('[data-tab="parts"]').click();
+  const el = document.getElementById(`card-${id}`); if (!el) return;
+  document.querySelectorAll(".card.sel").forEach(x => x.classList.remove("sel"));
+  el.classList.add("sel"); el.scrollIntoView({behavior: "smooth", block: "start"});
+}
+function zoom(src) { $("#zoom img").src = src; $("#zoom").style.display = "flex"; }
+
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  ["parts", "doc", "sbs"].forEach(t => $(`#tab-${t}`).hidden = t !== b.dataset.tab);
+});
+
+// ---------- polling ----------
+let busyPoll = false, tick = 0;
+async function refresh() {
+  if (busyPoll) return; busyPoll = true;
+  try {
+    if (!pid) { state = null; renderSteps(); renderParts(); $("#liveWhat").textContent = "Idle"; return; }
+    const lv = await api(`/api/projects/${pid}/live?since=${logSince}`);
+    logSince += lv.log.length; renderLog(lv.log);
+    liveInfo = lv.live;
+    const changed = lv.log.length > 0 || lv.busy || !state || tick++ % 5 === 0;
+    if (changed) { state = await api(`/api/projects/${pid}`); renderSteps(); renderParts(); renderDoc(); }
+    if (liveInfo?.part || liveInfo?.phase === "preparing") {
+      const tok = liveInfo.text ? `${liveInfo.text.length} chars written` : "";
+      $("#liveWhat").innerHTML = `<b>${esc(liveInfo.part || "preparing")}</b> · ${esc(liveInfo.phase)}`;
+      $("#liveMeta").textContent = `${liveInfo.elapsed}s ${tok}`;
+      const lt = $("#liveText"); lt.textContent = liveInfo.text; lt.scrollTop = lt.scrollHeight;
+      const raw = document.getElementById(`raw-${liveInfo.part}`);
+      if (raw) { raw.textContent = liveInfo.text; raw.scrollTop = raw.scrollHeight; }
+    } else {
+      $("#liveWhat").textContent = lv.busy ? "Working…" : "Idle"; $("#liveMeta").textContent = "";
+    }
+    $("#queue").textContent = lv.queue.length ? `Queue: ${lv.queue.join(", ")}` : "";
+    $("#btnCancel").disabled = !lv.busy;
+  } catch (e) {
+    $("#liveWhat").innerHTML = `<span style="color:var(--red)">${esc(e.message)}</span>`;
+  } finally { busyPoll = false; }
+}
+setInterval(refresh, 1000);
+loadModels(); loadProjects().then(() => openProject(pid));
+</script>
+</body>
+</html>
