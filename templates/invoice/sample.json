@@ -1,0 +1,21 @@
+{
+  "seller": {"name": "Northwind Supplies Ltd", "address": "12 Harbour Road, Bristol BS1 4AA", "email": "billing@northwind.example"},
+  "customer": {"name": "Contoso Retail", "street": "48 Market Street", "city": "Leeds, LS1 6DT"},
+  "invoice": {
+    "number": "INV-2026-0142",
+    "issue_date": "2026-12-01",
+    "due_date": "2026-12-31",
+    "currency": "GBP",
+    "terms": "Payment due within 30 days by bank transfer. Thank you for your business.",
+    "approved_by": "A. Patel"
+  },
+  "items": [
+    {"description": "Office chairs, ergonomic", "note": "Model EC-200, black", "qty": 12, "unit_price": 189.0, "amount": 2268.0},
+    {"description": "Standing desks", "note": "160 x 80 cm", "qty": 6, "unit_price": 420.0, "amount": 2520.0},
+    {"description": "Monitor arms", "qty": 12, "unit_price": 64.5, "amount": 774.0},
+    {"description": "Cable management kit", "qty": 18, "unit_price": 12.75, "amount": 229.5},
+    {"description": "Delivery and installation", "note": "Second floor, lift access", "qty": 1, "unit_price": 350.0, "amount": 350.0},
+    {"description": "Extended warranty (3 years)", "qty": 18, "unit_price": 25.0, "amount": 450.0}
+  ],
+  "totals": {"subtotal": 6591.5, "tax_rate": 0.2, "tax": 1318.3, "total": 7909.8}
+}

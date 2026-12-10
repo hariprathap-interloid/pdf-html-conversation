@@ -1,0 +1,692 @@
+{
+  "file": {
+    "name": "sample-invoice.pdf",
+    "bytes": 9393,
+    "pages": 4,
+    "metadata": {
+      "Author": "anonymous",
+      "CreationDate": "D:20261209135314+05'00'",
+      "Creator": "anonymous",
+      "Keywords": "",
+      "ModDate": "D:20261209135314+05'00'",
+      "Producer": "ReportLab PDF Library - (opensource)",
+      "Subject": "unspecified",
+      "Title": "Sample invoice template",
+      "Trapped": "False"
+    }
+  },
+  "pages": [
+    {
+      "number": 1,
+      "width": 595.3,
+      "height": 841.9,
+      "rotation": 0,
+      "mediabox": [
+        0.0,
+        0.0,
+        595.3,
+        841.9
+      ],
+      "cropbox": [
+        0.0,
+        0.0,
+        595.3,
+        841.9
+      ],
+      "has_text": true,
+      "scanned": false,
+      "text_lines": [
+        {
+          "text": "INVOICE",
+          "bbox": [
+            40.0,
+            37.4,
+            146.9,
+            63.4
+          ],
+          "font": "Liberation Sans",
+          "source_font": "Helvetica-Bold",
+          "weight": 700,
+          "style": "normal",
+          "size": 26.0,
+          "color": "#FFFFFF"
+        },
+        {
+          "text": "LOGO HERE",
+          "bbox": [
+            460.3,
+            44.9,
+            513.8,
+            53.9
+          ],
+          "font": "Liberation Sans",
+          "source_font": "Helvetica",
+          "weight": 400,
+          "style": "normal",
+          "size": 9.0,
+          "color": "#1E3A8A"
+        },
+        {
+          "text": "Invoice No: INV-0000 Bill To:",
+          "bbox": [
+            40.0,
+            122.1,
+            363.9,
+            132.1
+          ],
+          "font": "Liberation Sans",
+          "source_font": "Helvetica-Bold",
+          "weight": 700,
+          "style": "normal",
+          "size": 10.0,
+          "color": "#000000"
+        },
+        {
+          "text": "Issue Date: 01/01/2026 Customer Name",
+          "bbox": [
+            40.0,
+            137.4,
+            401.8,
+            148.4
+          ],
+          "font": "Liberation Serif",
+          "source_font": "Times-Roman",
+          "weight": 400,
+          "style": "normal",
+          "size": 10.0,
+          "color": "#000000"
+        },
+        {
+          "text": "Due Date: 31/01/2026 Street Address",
+          "bbox": [
+            40.0,
+            152.4,
+            394.5,
+            164.1
+          ],
+          "font": "Liberation Serif",
+          "source_font": "Times-Roman",
+          "weight": 400,
+          "style": "normal",
+          "size": 10.0,
+          "color": "#000000"
+        },
+        {
+          "text": "City, Postcode",
+          "bbox": [
+            330.0,
+            167.4,
+            394.2,
+            178.4
+          ],
+          "font": "Liberation Serif",
+          "source_font": "Times-Roman",
+          "weight": 400,
+          "style": "normal",
+          "size": 11.0,
+          "color": "#334155"
+        },
+        {
+          "text": "Description Qty Unit price Amount",
+          "bbox": [
+            48.0,
+            232.1,
+            517.8,
+            242.1
+          ],
+          "font": "Liberation Sans",
+          "source_font": "Helvetica-Bold",
+          "weight": 700,
+          "style": "normal",
+          "size": 10.0,
+          "color": "#000000"
+        },
+        {
+          "text": "Sample item 1 $0.00 $0.00",
+          "bbox": [
+            48.0,
+            254.1,
+            505.0,
+            264.1
+          ],
+          "font": "Liberation Sans",
+          "source_font": "Helvetica",
+          "weight": 400,
+          "style": "normal",
+          "size": 10.0,
+          "color": "#000000"
+        },
+        {
+          "text": "Second sample 2 $0.00 $0.00",
+          "bbox": [
+            48.0,
+            272.1,
+            505.0,
+            282.1
+          ],
+          "font": "Liberation Sans",
+          "source_font": "Helvetica",
+          "weight": 400,
+          "style": "normal",
+          "size": 10.0,
+          "color": "#000000"
+        },
+        {
+          "text": "Total: $0.00",
+          "bbox": [
+            390.0,
+            391.3,
+            507.5,
+            402.3
+          ],
+          "font": "Liberation Sans",
+          "source_font": "Helvetica-Bold",
+          "weight": 700,
+          "style": "normal",
+          "size": 11.0,
+          "color": "#000000"
+        },
+        {
+          "text": "Approved by:",
+          "bbox": [
+            40.0,
+            684.0,
+            98.9,
+            694.0
+          ],
+          "font": "Liberation Sans",
+          "source_font": "Helvetica",
+          "weight": 400,
+          "style": "normal",
+          "size": 10.0,
+          "color": "#000000"
+        },
+        {
+          "text": "Approved:",
+          "bbox": [
+            40.0,
+            714.0,
+            85.6,
+            724.0
+          ],
+          "font": "Liberation Sans",
+          "source_font": "Helvetica",
+          "weight": 400,
+          "style": "normal",
+          "size": 10.0,
+          "color": "#000000"
+        },
+        {
+          "text": "Payment terms: 30 days. Thank you for your business.",
+          "bbox": [
+            40.0,
+            775.5,
+            233.4,
+            783.5
+          ],
+          "font": "Liberation Sans",
+          "source_font": "Helvetica-Oblique",
+          "weight": 400,
+          "style": "italic",
+          "size": 8.0,
+          "color": "#64748B"
+        }
+      ],
+      "images": [],
+      "boxes": [
+        [
+          425.3,
+          23.0,
+          555.3,
+          75.0
+        ]
+      ],
+      "charts": [],
+      "counts": {
+        "chars": 284,
+        "rects": 3,
+        "curves": 0,
+        "lines": 1,
+        "images": 0
+      }
+    },
+    {
+      "number": 2,
+      "width": 841.9,
+      "height": 595.3,
+      "rotation": 90,
+      "mediabox": [
+        0.0,
+        0.0,
+        841.9,
+        595.3
+      ],
+      "cropbox": [
+        0.0,
+        0.0,
+        841.9,
+        595.3
+      ],
+      "has_text": true,
+      "scanned": false,
+      "text_lines": [
+        {
+          "text": "Reference:",
+          "bbox": [
+            729.6,
+            60.0,
+            740.6,
+            113.8
+          ],
+          "font": "Liberation Sans",
+          "source_font": "Helvetica",
+          "weight": 400,
+          "style": "normal",
+          "size": 6.1,
+          "color": "#000000"
+        },
+        {
+          "text": "REF-0000",
+          "bbox": [
+            729.6,
+            140.0,
+            740.6,
+            190.1
+          ],
+          "font": "Liberation Sans",
+          "source_font": "Helvetica",
+          "weight": 400,
+          "style": "normal",
+          "size": 6.1,
+          "color": "#000000"
+        },
+        {
+          "text": "Delivery",
+          "bbox": [
+            759.0,
+            60.0,
+            773.0,
+            114.5
+          ],
+          "font": "Liberation Sans",
+          "source_font": "Helvetica-Bold",
+          "weight": 700,
+          "style": "normal",
+          "size": 7.8,
+          "color": "#000000"
+        },
+        {
+          "text": "note",
+          "bbox": [
+            759.0,
+            118.4,
+            773.0,
+            147.9
+          ],
+          "font": "Liberation Sans",
+          "source_font": "Helvetica-Bold",
+          "weight": 700,
+          "style": "normal",
+          "size": 8.6,
+          "color": "#000000"
+        }
+      ],
+      "images": [],
+      "boxes": [],
+      "charts": [],
+      "counts": {
+        "chars": 31,
+        "rects": 0,
+        "curves": 0,
+        "lines": 0,
+        "images": 0
+      }
+    },
+    {
+      "number": 3,
+      "width": 525.3,
+      "height": 771.9,
+      "rotation": 0,
+      "mediabox": [
+        50.0,
+        -50.0,
+        575.3,
+        721.9
+      ],
+      "cropbox": [
+        50.0,
+        -50.0,
+        575.3,
+        721.9
+      ],
+      "has_text": true,
+      "scanned": false,
+      "text_lines": [
+        {
+          "text": "Customer: Placeholder Co",
+          "bbox": [
+            100.0,
+            41.3,
+            255.2,
+            52.3
+          ],
+          "font": "Liberation Sans",
+          "source_font": "Helvetica",
+          "weight": 400,
+          "style": "normal",
+          "size": 11.0,
+          "color": "#000000"
+        }
+      ],
+      "images": [],
+      "boxes": [],
+      "charts": [],
+      "counts": {
+        "chars": 23,
+        "rects": 0,
+        "curves": 0,
+        "lines": 0,
+        "images": 0
+      }
+    },
+    {
+      "number": 4,
+      "width": 595.3,
+      "height": 841.9,
+      "rotation": 0,
+      "mediabox": [
+        0.0,
+        0.0,
+        595.3,
+        841.9
+      ],
+      "cropbox": [
+        0.0,
+        0.0,
+        595.3,
+        841.9
+      ],
+      "has_text": true,
+      "scanned": false,
+      "text_lines": [
+        {
+          "text": "Quotation",
+          "bbox": [
+            40.0,
+            44.1,
+            134.4,
+            64.1
+          ],
+          "font": "Liberation Sans",
+          "source_font": "Helvetica-Bold",
+          "weight": 700,
+          "style": "normal",
+          "size": 20.0,
+          "color": "#000000"
+        },
+        {
+          "text": "Client: Client name",
+          "bbox": [
+            40.0,
+            77.1,
+            153.4,
+            87.1
+          ],
+          "font": "Liberation Sans",
+          "source_font": "Helvetica",
+          "weight": 400,
+          "style": "normal",
+          "size": 10.0,
+          "color": "#000000"
+        },
+        {
+          "text": "Image placeholder",
+          "bbox": [
+            438.3,
+            105.9,
+            512.3,
+            114.9
+          ],
+          "font": "Liberation Sans",
+          "source_font": "Helvetica",
+          "weight": 400,
+          "style": "normal",
+          "size": 9.0,
+          "color": "#64748B"
+        },
+        {
+          "text": "Item Qty Rate Amount",
+          "bbox": [
+            48.0,
+            222.1,
+            527.8,
+            232.1
+          ],
+          "font": "Liberation Sans",
+          "source_font": "Helvetica-Bold",
+          "weight": 700,
+          "style": "normal",
+          "size": 10.0,
+          "color": "#FFFFFF"
+        },
+        {
+          "text": "Sample product 1 Rs 0.00 Rs 0.00",
+          "bbox": [
+            48.0,
+            244.1,
+            524.5,
+            254.1
+          ],
+          "font": "Liberation Sans",
+          "source_font": "Helvetica",
+          "weight": 400,
+          "style": "normal",
+          "size": 10.0,
+          "color": "#000000"
+        },
+        {
+          "text": "Another product 2 Rs 0.00 Rs 0.00",
+          "bbox": [
+            48.0,
+            266.1,
+            524.5,
+            276.1
+          ],
+          "font": "Liberation Sans",
+          "source_font": "Helvetica",
+          "weight": 400,
+          "style": "normal",
+          "size": 10.0,
+          "color": "#000000"
+        },
+        {
+          "text": "Subtotal: Rs 0.00",
+          "bbox": [
+            400.0,
+            315.3,
+            528.5,
+            326.3
+          ],
+          "font": "Liberation Sans",
+          "source_font": "Helvetica-Bold",
+          "weight": 700,
+          "style": "normal",
+          "size": 11.0,
+          "color": "#000000"
+        },
+        {
+          "text": "Notes: prices valid for 30 days.",
+          "bbox": [
+            40.0,
+            346.9,
+            163.0,
+            355.9
+          ],
+          "font": "Liberation Sans",
+          "source_font": "Helvetica",
+          "weight": 400,
+          "style": "normal",
+          "size": 9.0,
+          "color": "#000000"
+        },
+        {
+          "text": "Quotation footer - page bottom",
+          "bbox": [
+            40.0,
+            795.5,
+            149.0,
+            803.5
+          ],
+          "font": "Liberation Sans",
+          "source_font": "Helvetica-Oblique",
+          "weight": 400,
+          "style": "italic",
+          "size": 8.0,
+          "color": "#64748B"
+        }
+      ],
+      "images": [],
+      "boxes": [
+        [
+          395.3,
+          50.0,
+          555.3,
+          170.0
+        ]
+      ],
+      "charts": [],
+      "counts": {
+        "chars": 198,
+        "rects": 4,
+        "curves": 0,
+        "lines": 2,
+        "images": 0
+      }
+    }
+  ],
+  "fonts": [
+    {
+      "name": "Helvetica",
+      "family": "Helvetica",
+      "open": false,
+      "mapped_family": "Liberation Sans",
+      "weight": 400,
+      "style": "normal",
+      "chars": 271,
+      "common_sizes": [
+        10.0,
+        9.0,
+        11.0,
+        6.1
+      ]
+    },
+    {
+      "name": "Helvetica-Bold",
+      "family": "Helvetica",
+      "open": false,
+      "mapped_family": "Liberation Sans",
+      "weight": 700,
+      "style": "normal",
+      "chars": 142,
+      "common_sizes": [
+        10.0,
+        11.0,
+        20.0,
+        26.0
+      ]
+    },
+    {
+      "name": "Helvetica-Oblique",
+      "family": "Helvetica",
+      "open": false,
+      "mapped_family": "Liberation Sans",
+      "weight": 400,
+      "style": "italic",
+      "chars": 82,
+      "common_sizes": [
+        8.0
+      ]
+    },
+    {
+      "name": "Times-Roman",
+      "family": "Times",
+      "open": false,
+      "mapped_family": "Liberation Serif",
+      "weight": 400,
+      "style": "normal",
+      "chars": 41,
+      "common_sizes": [
+        11.0
+      ]
+    }
+  ],
+  "palette": [
+    {
+      "color": "#FFFFFF",
+      "share": 0.9379
+    },
+    {
+      "color": "#1E3A8A",
+      "share": 0.0304
+    },
+    {
+      "color": "#E2E8F0",
+      "share": 0.0179
+    },
+    {
+      "color": "#B4BFCD",
+      "share": 0.0049
+    },
+    {
+      "color": "#CBD2DD",
+      "share": 0.0021
+    },
+    {
+      "color": "#9296A2",
+      "share": 0.002
+    },
+    {
+      "color": "#ABAEB5",
+      "share": 0.0017
+    },
+    {
+      "color": "#848890",
+      "share": 0.0014
+    },
+    {
+      "color": "#C8D3FE",
+      "share": 0.0009
+    },
+    {
+      "color": "#5A6583",
+      "share": 0.0004
+    },
+    {
+      "color": "#414D70",
+      "share": 0.0002
+    },
+    {
+      "color": "#686868",
+      "share": 0.0001
+    },
+    {
+      "color": "#3A3A3A",
+      "share": 0.0001
+    },
+    {
+      "color": "#525252",
+      "share": 0.0
+    },
+    {
+      "color": "#777777",
+      "share": 0.0
+    },
+    {
+      "color": "#282828",
+      "share": 0.0
+    }
+  ],
+  "warnings": [
+    "page 2 is rotated 90°; coordinates are in the unrotated page space"
+  ]
+}

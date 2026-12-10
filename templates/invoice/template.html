@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Invoice</title>
+<style>
+  @font-face { font-family: "Body Sans"; src: url("assets/fonts/NotoSans-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: "Body Sans"; src: url("assets/fonts/NotoSans-Bold.ttf"); font-weight: 700; }
+
+  :root {
+    --accent: #1E3A8A;
+    --accent-soft: #DBEAFE;
+    --rule: #E2E8F0;
+    --muted: #64748B;
+    --chart-1: #1E3A8A;
+  }
+  @page { size: A4; margin: 22mm 18mm 20mm 18mm; }
+  * { box-sizing: border-box; }
+  html { font: 9.5pt/1.45 "Body Sans", sans-serif; color: #0F172A; }
+  body { margin: 0; }
+
+  .top { display: grid; grid-template-columns: 1fr auto; align-items: start; margin-bottom: 10mm; }
+  h1 { font-size: 26pt; letter-spacing: .04em; color: var(--accent); margin: 0; }
+  .seller { text-align: right; color: var(--muted); font-size: 8.5pt; }
+  .seller b { color: #0F172A; font-size: 10pt; }
+
+  .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; margin-bottom: 8mm; }
+  .kv { display: grid; grid-template-columns: 28mm 1fr; row-gap: 1.5mm; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; font-weight: 700; }
+  .billto { background: var(--accent-soft); border-radius: 2mm; padding: 4mm 5mm; }
+  .billto h3 { margin: 0 0 1.5mm; font-size: 8pt; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .billto p { margin: 0; }
+
+  table.items { width: 100%; border-collapse: collapse; }
+  table.items th { background: var(--accent); color: #fff; text-align: left; font-size: 8.5pt;
+                   padding: 2.2mm 3mm; }
+  table.items td { padding: 2mm 3mm; border-bottom: .3mm solid var(--rule); vertical-align: top; }
+  table.items .num { text-align: right; white-space: nowrap; }
+  table.items tbody tr:nth-child(even) td { background: #F8FAFC; }
+  table.items td .sub { display: block; color: var(--muted); font-size: 8pt; }
+
+  .totals { margin-top: 5mm; margin-left: auto; width: 75mm; break-inside: avoid; }
+  .totals div { display: grid; grid-template-columns: 1fr auto; padding: 1.4mm 3mm; }
+  .totals .grand { background: var(--accent); color: #fff; font-weight: 700; font-size: 11pt; border-radius: 1.5mm; }
+
+  .notes { margin-top: 10mm; color: var(--muted); font-size: 8.5pt; break-inside: avoid; }
+  .notes h4 { color: #0F172A; margin: 0 0 1mm; font-size: 9pt; }
+</style>
+</head>
+<body>
+  <footer data-region="footer">
+    <span data-slot="left" style="font: 7.5pt 'Body Sans'; color: #64748B">
+      <span data-field="invoice.number"></span> · <span data-field="seller.name"></span>
+    </span>
+    <span data-slot="right" style="font: 7.5pt 'Body Sans'; color: #64748B">
+      Page <span data-page-number="page"></span> of <span data-page-number="pages"></span>
+    </span>
+  </footer>
+
+  <div class="top">
+    <h1>INVOICE</h1>
+    <div class="seller">
+      <b data-field="seller.name"></b><br>
+      <span data-field="seller.address"></span><br>
+      <span data-field="seller.email"></span>
+    </div>
+  </div>
+
+  <div class="meta">
+    <dl class="kv">
+      <dt>Invoice No</dt><dd data-field="invoice.number"></dd>
+      <dt>Issue date</dt><dd data-field="invoice.issue_date" data-format="date" data-date-format="%d %b %Y"></dd>
+      <dt>Due date</dt><dd data-field="invoice.due_date" data-format="date" data-date-format="%d %b %Y"></dd>
+      <dt>Currency</dt><dd data-field="invoice.currency"></dd>
+    </dl>
+    <div class="billto">
+      <h3>Bill to</h3>
+      <p><b data-field="customer.name"></b></p>
+      <p data-field="customer.street"></p>
+      <p data-field="customer.city"></p>
+    </div>
+  </div>
+
+  <table class="items">
+    <thead>
+      <tr><th style="width:8%">#</th><th>Description</th><th class="num" style="width:10%">Qty</th>
+          <th class="num" style="width:17%">Unit price</th><th class="num" style="width:17%">Amount</th></tr>
+    </thead>
+    <tbody data-repeat="items" data-empty="No line items">
+      <tr>
+        <td data-field="@number"></td>
+        <td><span data-field="description"></span><span class="sub" data-field="note" data-optional></span></td>
+        <td class="num" data-field="qty" data-format="number"></td>
+        <td class="num" data-field="unit_price" data-format="currency" data-currency-field="$.invoice.currency"></td>
+        <td class="num" data-field="amount" data-format="currency" data-currency-field="$.invoice.currency"></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="totals">
+    <div><span>Subtotal</span><span data-field="totals.subtotal" data-format="currency" data-currency-field="invoice.currency"></span></div>
+    <div><span>Tax (<span data-field="totals.tax_rate" data-format="percent" data-decimals="0"></span>)</span>
+         <span data-field="totals.tax" data-format="currency" data-currency-field="invoice.currency"></span></div>
+    <div class="grand"><span>Total</span><span data-field="totals.total" data-format="currency" data-currency-field="invoice.currency"></span></div>
+  </div>
+
+  <div class="notes">
+    <h4>Payment terms</h4>
+    <p data-field="invoice.terms" data-empty="Payment due within 30 days."></p>
+    <p>Approved by: <b data-field="invoice.approved_by" data-empty="—"></b></p>
+  </div>
+</body>
+</html>

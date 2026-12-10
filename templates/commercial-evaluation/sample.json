@@ -1,0 +1,1142 @@
+{
+  "job": {
+    "number": "SV260541",
+    "loan_number": "TBD",
+    "report_date": "2026-06-04",
+    "inspection_date": "2026-06-04"
+  },
+  "client": {
+    "name": "Sample Bank — CRE · Santa Barbara, CA",
+    "intended_user": "Sample Bank — CRE",
+    "borrower": "Sample Borrower, LLC"
+  },
+  "preparer": {
+    "firm_name": "Sample Valuations",
+    "tagline": "Commercial real estate advisory",
+    "prepared_by": "Sample Valuations · Sample Appraiser",
+    "quality_reviewer": "Sample Reviewer — FRICS · MAI · CRE · CCIM",
+    "inspection_by": "Public Source"
+  },
+  "property": {
+    "address": {
+      "street": "4810 San Simeon Dr",
+      "city": "Santa Barbara",
+      "state": "CA",
+      "zip": "93111"
+    },
+    "type": "Apartments",
+    "type_detail": "Apartments (4–20 units)",
+    "subtype": "Apartment (4–20 units)",
+    "type_description": "apartment complex",
+    "year_built": 1963,
+    "year_renovated": null,
+    "units": 18,
+    "buildings": 3,
+    "stories": 2,
+    "elevators": 0,
+    "gba_sf": 22023,
+    "nra_sf": 22023,
+    "land_sf": 41818,
+    "land_acres": 0.96,
+    "avg_unit_sf": 1223,
+    "condition": "Average",
+    "condition_basis": "Exterior-only inspection",
+    "quality": "Average",
+    "occupancy": 1.0,
+    "zoning": "DR-20, Santa Barbara County",
+    "zoning_detail": "DR-20 (Design Residential – 20 units/acre) · Santa Barbara County",
+    "property_rights": "Leased Fee",
+    "ltb": "1.90:1"
+  },
+  "site": {
+    "shape": "Irregular",
+    "flood_zone": "C and X (unshaded)",
+    "location": "NE corner of San Simeon Dr & S Turnpike Rd",
+    "county": "Santa Barbara",
+    "parcel_number": "065-471-009",
+    "accessibility": "Average",
+    "legal_description": "Ro Gol M9 Por Lts 42 & 43",
+    "frontage": "San Simeon / 424 FT",
+    "utilities": "Water · Sewer · Electric · Gas · Tel"
+  },
+  "construction": {
+    "foundation": "Concrete",
+    "frame": "Concrete Block",
+    "exterior_walls": "Masonry",
+    "roof": "Composition Shingle",
+    "heating": "Central",
+    "cooling": "Central",
+    "parking": "Surface Parking",
+    "plumbing_electrical": "Assumed to code"
+  },
+  "scope": {
+    "purpose": "To conclude real property value",
+    "intended_use": "Collateral / lending decision (IAEG)",
+    "valuation_premise": "Current",
+    "inspection_type": "Exterior"
+  },
+  "ownership": {
+    "recorded_owner": "Sample Borrower LLC",
+    "currently_listed": "Yes",
+    "listing_amount": null,
+    "recordation_date": null,
+    "prior_sales": "None"
+  },
+  "valuation": {
+    "sales_comparison": 6210000,
+    "income_cap": 6190000,
+    "as_is_value": 6200000,
+    "effective_date": "2026-06-04",
+    "cap_rate": 0.07,
+    "ffe_excluded": true,
+    "ffe_deduction": 0,
+    "rent_loss": null,
+    "market_conditions_rate": 0.05,
+    "conditions_of_sale": "Market",
+    "concluded_per_unit": 345000,
+    "approach_range": 20000,
+    "reconciliation": {
+      "greater_than": 344166,
+      "less_than": 345562
+    },
+    "emphasis": {
+      "sales_comparison": "Primary",
+      "income_cap": "Primary"
+    }
+  },
+  "photos": {
+    "source": "Public Source",
+    "front": {
+      "url": "https://images.unsplash.com/photo-1515263487990-61b07816b324?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+    },
+    "aerial": {
+      "url": "https://images.unsplash.com/photo-1509856508843-3488c191938f?q=80&w=1548&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+    },
+    "gallery": [
+      {
+        "label": "Front View",
+        "url": "https://images.unsplash.com/photo-1775733924031-521cd86c69cc?q=80&w=1160&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+      },
+      {
+        "label": "Front Right Side",
+        "url": "https://images.example.test/subject/2.jpg"
+      },
+      {
+        "label": "Front Left Side",
+        "url": "https://images.example.test/subject/3.jpg"
+      },
+      {
+        "label": "Rear View",
+        "url": "https://images.example.test/subject/4.jpg"
+      },
+      {
+        "label": "Left Side",
+        "url": "https://images.example.test/subject/5.jpg"
+      },
+      {
+        "label": "Right Side",
+        "url": "https://images.example.test/subject/6.jpg"
+      },
+      {
+        "label": "Street View 1",
+        "url": "https://images.example.test/subject/7.jpg"
+      },
+      {
+        "label": "Street View 2",
+        "url": "https://images.example.test/subject/8.jpg"
+      },
+      {
+        "label": "Parking Area",
+        "url": "https://images.example.test/subject/9.jpg"
+      },
+      {
+        "label": "Building Signage",
+        "url": "https://images.example.test/subject/10.jpg"
+      },
+      {
+        "label": "Additional View",
+        "url": "https://images.example.test/subject/11.jpg"
+      },
+      {
+        "label": "Aerial View",
+        "url": "https://images.example.test/subject/12.jpg"
+      }
+    ]
+  },
+  "maps": {
+    "location": {
+      "url": "https://images.example.test/maps/location.png"
+    },
+    "sales": {
+      "url": "https://images.example.test/maps/sales.png"
+    },
+    "rentals": {
+      "url": "https://images.example.test/maps/rentals.png"
+    },
+    "plat": {
+      "url": "https://images.example.test/maps/plat.png"
+    },
+    "zoning": {
+      "url": "https://images.example.test/maps/zoning.png"
+    },
+    "flood": {
+      "url": "https://images.example.test/maps/flood.png"
+    }
+  },
+  "assessed_values": [
+    {
+      "year": 2025,
+      "land": 823247,
+      "improved": 1670087,
+      "total": 2493334
+    },
+    {
+      "year": 2024,
+      "land": 823247,
+      "improved": 1670087,
+      "total": 2493334
+    },
+    {
+      "year": 2023,
+      "land": 791280,
+      "improved": 1605237,
+      "total": 2396517
+    },
+    {
+      "year": 2022,
+      "land": null,
+      "improved": null,
+      "total": null
+    }
+  ],
+  "market": {
+    "source": "Market data provider",
+    "sector": "Apartment",
+    "name": "Santa Barbara",
+    "region": "West Region",
+    "setting": "Suburban",
+    "trends": {
+      "value": "Stable",
+      "sales_activity": "Stable",
+      "population": "Stable",
+      "employment": "Stable"
+    },
+    "rent": {
+      "years": [
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026a"
+      ],
+      "asking": [
+        1867,
+        2120,
+        2203,
+        2211,
+        2167,
+        2202
+      ],
+      "effective": [
+        1797,
+        2047,
+        2144,
+        2132,
+        2100,
+        null
+      ]
+    },
+    "inventory": {
+      "years": [
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+      ],
+      "occupied": [
+        10048,
+        10255,
+        10334,
+        10470,
+        10516
+      ],
+      "vacant": [
+        393,
+        362,
+        283,
+        384,
+        338
+      ]
+    },
+    "demographics": {
+      "years": [
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026a"
+      ],
+      "avg_income": [
+        228900,
+        239600,
+        253600,
+        268500,
+        277000,
+        290200
+      ],
+      "households": [
+        147500,
+        149800,
+        148800,
+        150200,
+        150900,
+        151400
+      ]
+    },
+    "vacancy": {
+      "years": [
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026a"
+      ],
+      "market": [
+        0.038,
+        0.034,
+        0.027,
+        0.035,
+        0.031,
+        0.031
+      ],
+      "regional": [
+        0.045,
+        0.046,
+        0.051,
+        0.056,
+        0.058,
+        0.059
+      ],
+      "national": [
+        0.049,
+        0.05,
+        0.058,
+        0.064,
+        0.068,
+        0.068
+      ]
+    },
+    "quarterly_prices": {
+      "quarters": [
+        "Q2'24",
+        "Q3'24",
+        "Q4'24",
+        "Q1'25",
+        "Q2'25",
+        "Q3'25",
+        "Q4'25",
+        "Q1'26"
+      ],
+      "mean": [
+        12100000,
+        18300000,
+        19900000,
+        14500000,
+        16600000,
+        18200000,
+        15700000,
+        11900000
+      ],
+      "median": [
+        3800000,
+        4100000,
+        4700000,
+        4100000,
+        4800000,
+        4300000,
+        4300000,
+        4200000
+      ]
+    },
+    "transactions": {
+      "years": [
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026a"
+      ],
+      "volume": [
+        82200000,
+        123400000,
+        53100000,
+        109400000,
+        134200000,
+        55200000,
+        15200000,
+        140000000,
+        45900000,
+        88500000
+      ],
+      "median_price": [
+        2670000,
+        3200000,
+        3930000,
+        2710000,
+        3170000,
+        2680000,
+        5950000,
+        7210000,
+        2830000,
+        2210000
+      ]
+    },
+    "cap_rates": {
+      "years": [
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+      ],
+      "market": [
+        0.046,
+        null,
+        null,
+        0.037,
+        null
+      ],
+      "region": [
+        0.046,
+        0.047,
+        0.056,
+        0.052,
+        0.053
+      ],
+      "national": [
+        0.051,
+        0.052,
+        0.059,
+        0.057,
+        0.058
+      ]
+    },
+    "price_per_unit": {
+      "years": [
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+      ],
+      "price_per_unit": [
+        288000,
+        603000,
+        706000,
+        248000,
+        406000
+      ],
+      "treasury_10yr": [
+        0.0153,
+        0.0383,
+        0.0453,
+        0.0433,
+        0.0413
+      ]
+    },
+    "highest_best_use": {
+      "as_vacant": "Future Residential Use",
+      "as_improved": "Current Use (Apartments)"
+    }
+  },
+  "comparable_sales": [
+    {
+      "no": 1,
+      "price": 4350000,
+      "street": "6588 Segovia Rd",
+      "city_line": "Goleta, CA 93117",
+      "distance_mi": 4.2,
+      "year_built": 1960,
+      "gba_sf": 7874,
+      "nra_sf": 7874,
+      "units": 14,
+      "land_sf": 9148,
+      "ltb": "1.16:1",
+      "sale_date": "2025-11-19",
+      "price_per_unit": 310714,
+      "price_per_sf": 552.45,
+      "source": "Data provider",
+      "photo_url": "https://images.example.test/sales/1.jpg",
+      "adjustments": {
+        "rights_conveyed": "Leased Fee",
+        "conditions_of_sale": "Arm's Length",
+        "market_conditions": 0.0,
+        "adjusted_price_per_unit": 310714,
+        "location": "Goleta",
+        "quality": "Inferior",
+        "quality_dir": "up",
+        "age_dir": "none",
+        "units_dir": "none",
+        "unit_size_sf": 562,
+        "unit_size_dir": "up",
+        "overall": "Upward",
+        "final_per_unit": 341785
+      }
+    },
+    {
+      "no": 2,
+      "price": 2950000,
+      "street": "19 W Padre St",
+      "city_line": "Santa Barbara, CA 93105",
+      "distance_mi": 4.2,
+      "year_built": 1940,
+      "gba_sf": 11725,
+      "nra_sf": 11725,
+      "units": 9,
+      "land_sf": 13504,
+      "ltb": "1.15:1",
+      "sale_date": "2025-11-18",
+      "price_per_unit": 327777,
+      "price_per_sf": 251.6,
+      "source": "Data provider",
+      "photo_url": "https://images.example.test/sales/2.jpg",
+      "adjustments": {
+        "rights_conveyed": "Leased Fee",
+        "conditions_of_sale": "Arm's Length",
+        "market_conditions": 0.0,
+        "adjusted_price_per_unit": 327777,
+        "location": "Santa Barbara",
+        "quality": "Inferior",
+        "quality_dir": "up",
+        "age_dir": "up",
+        "units_dir": "down",
+        "unit_size_sf": 1302,
+        "unit_size_dir": "none",
+        "overall": "Upward",
+        "final_per_unit": 344166
+      }
+    },
+    {
+      "no": 3,
+      "price": 4850000,
+      "street": "110 Bodega Ln",
+      "city_line": "Santa Barbara, CA 93110",
+      "distance_mi": 2.0,
+      "year_built": 1966,
+      "gba_sf": 16252,
+      "nra_sf": 16252,
+      "units": 14,
+      "land_sf": 20473,
+      "ltb": "1.26:1",
+      "sale_date": "2024-12-04",
+      "price_per_unit": 346428,
+      "price_per_sf": 298.42,
+      "source": "Data provider",
+      "photo_url": "https://images.example.test/sales/3.jpg",
+      "adjustments": {
+        "rights_conveyed": "Leased Fee",
+        "conditions_of_sale": "Arm's Length",
+        "market_conditions": 0.05,
+        "adjusted_price_per_unit": 363750,
+        "location": "Santa Barbara",
+        "quality": "Superior",
+        "quality_dir": "down",
+        "age_dir": "none",
+        "units_dir": "none",
+        "unit_size_sf": 1160,
+        "unit_size_dir": "none",
+        "overall": "Downward",
+        "final_per_unit": 345562
+      }
+    },
+    {
+      "no": 4,
+      "price": 7085000,
+      "street": "6584 El Greco Rd",
+      "city_line": "Goleta, CA 93117",
+      "distance_mi": 4.2,
+      "year_built": 1974,
+      "gba_sf": 13090,
+      "nra_sf": 13090,
+      "units": 20,
+      "land_sf": 20038,
+      "ltb": "1.53:1",
+      "sale_date": "2024-06-18",
+      "price_per_unit": 354250,
+      "price_per_sf": 541.25,
+      "source": "Data provider",
+      "photo_url": "https://images.example.test/sales/4.jpg",
+      "adjustments": {
+        "rights_conveyed": "Leased Fee",
+        "conditions_of_sale": "Arm's Length",
+        "market_conditions": 0.1,
+        "adjusted_price_per_unit": 389675,
+        "location": "Goleta",
+        "quality": "Superior",
+        "quality_dir": "down",
+        "age_dir": "down",
+        "units_dir": "none",
+        "unit_size_sf": 654,
+        "unit_size_dir": "up",
+        "overall": "Downward",
+        "final_per_unit": 350707
+      }
+    },
+    {
+      "no": 5,
+      "price": 5475000,
+      "street": "3963 Via Lucero",
+      "city_line": "Santa Barbara, CA 93110",
+      "distance_mi": 2.1,
+      "year_built": 1963,
+      "gba_sf": 12484,
+      "nra_sf": 12484,
+      "units": 16,
+      "land_sf": 21780,
+      "ltb": "1.74:1",
+      "sale_date": "2023-12-14",
+      "price_per_unit": 342187,
+      "price_per_sf": 438.56,
+      "source": "Data provider",
+      "photo_url": "https://images.example.test/sales/5.jpg",
+      "adjustments": {
+        "rights_conveyed": "Leased Fee",
+        "conditions_of_sale": "Arm's Length",
+        "market_conditions": 0.1,
+        "adjusted_price_per_unit": 376406,
+        "location": "Santa Barbara",
+        "quality": "Superior",
+        "quality_dir": "down",
+        "age_dir": "none",
+        "units_dir": "none",
+        "unit_size_sf": 780,
+        "unit_size_dir": "none",
+        "overall": "Downward",
+        "final_per_unit": 357585
+      }
+    }
+  ],
+  "comparable_sales_summary": {
+    "avg_price": 4942000,
+    "avg_units": 14,
+    "avg_year_built": 1961,
+    "avg_adjusted_per_unit": 347961,
+    "area_description": "across Santa Barbara and Goleta, 2.0–4.2 miles distant"
+  },
+  "comparable_rentals": [
+    {
+      "no": 1,
+      "rent_month": 4950,
+      "street": "6656 Picasso Rd",
+      "city_line": "Goleta, CA 93117",
+      "distance_mi": 4.3,
+      "year_built": 1961,
+      "gba_sf": 7612,
+      "units": 10,
+      "space_available_sf": 1100,
+      "asking_rent_year": 59400,
+      "rent_sf_year": 54.0,
+      "conditions": "Average",
+      "source": "Listing site A",
+      "photo_url": "https://images.example.test/rentals/1.jpg"
+    },
+    {
+      "no": 2,
+      "rent_month": 3200,
+      "street": "4700 Dexter Dr",
+      "city_line": "Santa Barbara, CA 93110",
+      "distance_mi": 0.43,
+      "year_built": 1969,
+      "gba_sf": 36990,
+      "units": 34,
+      "space_available_sf": 1300,
+      "asking_rent_year": 38400,
+      "rent_sf_year": 29.52,
+      "conditions": "Average",
+      "source": "Listing site A",
+      "photo_url": "https://images.example.test/rentals/2.jpg"
+    },
+    {
+      "no": 3,
+      "rent_month": 3395,
+      "street": "2220 Oak Park Ln",
+      "city_line": "Santa Barbara, CA 93105",
+      "distance_mi": 3.9,
+      "year_built": 1962,
+      "gba_sf": 7830,
+      "units": 10,
+      "space_available_sf": 829,
+      "asking_rent_year": 40740,
+      "rent_sf_year": 49.2,
+      "conditions": "Average",
+      "source": "Listing site B",
+      "photo_url": "https://images.example.test/rentals/3.jpg"
+    },
+    {
+      "no": 4,
+      "rent_month": 3000,
+      "street": "4140 Via Real",
+      "city_line": "Carpinteria, CA 93013",
+      "distance_mi": 15,
+      "year_built": 1974,
+      "gba_sf": 34240,
+      "units": 38,
+      "space_available_sf": 800,
+      "asking_rent_year": 36000,
+      "rent_sf_year": 45.0,
+      "conditions": "Average",
+      "source": "Listing site B",
+      "photo_url": "https://images.example.test/rentals/4.jpg"
+    }
+  ],
+  "comparable_rentals_summary": {
+    "avg_sf": 1007,
+    "avg_rent_month": 3636,
+    "avg_rent_sf_year": 44.43,
+    "subject_units": 18,
+    "subject_avg_sf": 1227,
+    "subject_market_rent_month": 4800,
+    "subject_market_rent_sf_year": 47.1
+  },
+  "potential_gross_income": {
+    "market_rent_sf_year": 30.0,
+    "components": [
+      {
+        "name": "Occupied at Contract Rent",
+        "units": 18,
+        "share": 1.0,
+        "annual": 660690
+      },
+      {
+        "name": "Other Revenue (Laundry)",
+        "units": 0,
+        "share": 0.0,
+        "annual": 1800
+      }
+    ],
+    "total": {
+      "units": 18,
+      "share": 1.0,
+      "annual": 662490
+    }
+  },
+  "rent_roll": [
+    {
+      "no": 1,
+      "lease_type": "Gross",
+      "expiration": null,
+      "status": "Occupied",
+      "br": 2,
+      "ba": 1.5,
+      "unit_sf": 1227,
+      "rent_month": 2183,
+      "rent_sf_year": 21.35,
+      "annual": 26196
+    },
+    {
+      "no": 2,
+      "lease_type": "Gross",
+      "expiration": "2026-06-30",
+      "status": "Occupied",
+      "br": 2,
+      "ba": 1.5,
+      "unit_sf": 1227,
+      "rent_month": 307,
+      "rent_sf_year": 3.0,
+      "annual": 3684
+    },
+    {
+      "no": 3,
+      "lease_type": "Gross",
+      "expiration": null,
+      "status": "Occupied",
+      "br": 2,
+      "ba": 1.5,
+      "unit_sf": 1227,
+      "rent_month": 3240,
+      "rent_sf_year": 31.69,
+      "annual": 38880
+    },
+    {
+      "no": 4,
+      "lease_type": "Gross",
+      "expiration": null,
+      "status": "Occupied",
+      "br": 2,
+      "ba": 1.5,
+      "unit_sf": 1227,
+      "rent_month": 3350,
+      "rent_sf_year": 32.76,
+      "annual": 40200
+    },
+    {
+      "no": 5,
+      "lease_type": "Gross",
+      "expiration": "2026-09-30",
+      "status": "Occupied",
+      "br": 2,
+      "ba": 1.5,
+      "unit_sf": 1227,
+      "rent_month": 3295,
+      "rent_sf_year": 32.22,
+      "annual": 39540
+    },
+    {
+      "no": 6,
+      "lease_type": "Gross",
+      "expiration": "2027-04-05",
+      "status": "Occupied",
+      "br": 2,
+      "ba": 1.5,
+      "unit_sf": 1227,
+      "rent_month": 3475,
+      "rent_sf_year": 33.99,
+      "annual": 41700
+    },
+    {
+      "no": 7,
+      "lease_type": "Gross",
+      "expiration": null,
+      "status": "Occupied",
+      "br": 2,
+      "ba": 1.5,
+      "unit_sf": 1227,
+      "rent_month": 3215,
+      "rent_sf_year": 31.44,
+      "annual": 38580
+    },
+    {
+      "no": 8,
+      "lease_type": "Gross",
+      "expiration": null,
+      "status": "Occupied",
+      "br": 2,
+      "ba": 1.5,
+      "unit_sf": 1227,
+      "rent_month": 3200,
+      "rent_sf_year": 31.3,
+      "annual": 38400
+    },
+    {
+      "no": 9,
+      "lease_type": "Gross",
+      "expiration": null,
+      "status": "Occupied",
+      "br": 2,
+      "ba": 1.5,
+      "unit_sf": 1227,
+      "rent_month": 3350,
+      "rent_sf_year": 32.76,
+      "annual": 40200
+    },
+    {
+      "no": 10,
+      "lease_type": "Gross",
+      "expiration": null,
+      "status": "Occupied",
+      "br": 2,
+      "ba": 1.5,
+      "unit_sf": 1227,
+      "rent_month": 3255,
+      "rent_sf_year": 31.83,
+      "annual": 39060
+    },
+    {
+      "no": 11,
+      "lease_type": "Gross",
+      "expiration": "2026-10-31",
+      "status": "Occupied",
+      "br": 2,
+      "ba": 1.5,
+      "unit_sf": 1227,
+      "rent_month": 3300,
+      "rent_sf_year": 32.27,
+      "annual": 39600
+    },
+    {
+      "no": 12,
+      "lease_type": "Gross",
+      "expiration": null,
+      "status": "Occupied",
+      "br": 2,
+      "ba": 1.5,
+      "unit_sf": 1227,
+      "rent_month": 3350,
+      "rent_sf_year": 32.76,
+      "annual": 40200
+    },
+    {
+      "no": 13,
+      "lease_type": "Gross",
+      "expiration": "2026-11-30",
+      "status": "Occupied",
+      "br": 2,
+      "ba": 1.5,
+      "unit_sf": 1227,
+      "rent_month": 3095,
+      "rent_sf_year": 30.27,
+      "annual": 37140
+    },
+    {
+      "no": 14,
+      "lease_type": "Gross",
+      "expiration": "2026-10-09",
+      "status": "Occupied",
+      "br": 2,
+      "ba": 1.5,
+      "unit_sf": 1227,
+      "rent_month": 3550,
+      "rent_sf_year": 34.72,
+      "annual": 42600
+    },
+    {
+      "no": 15,
+      "lease_type": "Gross",
+      "expiration": "2026-06-30",
+      "status": "Occupied",
+      "br": 2,
+      "ba": 1.5,
+      "unit_sf": 1227,
+      "rent_month": 3325,
+      "rent_sf_year": 32.52,
+      "annual": 39900
+    },
+    {
+      "no": 16,
+      "lease_type": "Gross",
+      "expiration": null,
+      "status": "Occupied",
+      "br": 2,
+      "ba": 1.5,
+      "unit_sf": 1226,
+      "rent_month": 3200,
+      "rent_sf_year": 31.32,
+      "annual": 38400
+    },
+    {
+      "no": 17,
+      "lease_type": "Gross",
+      "expiration": null,
+      "status": "Occupied",
+      "br": 2,
+      "ba": 1.5,
+      "unit_sf": 1226,
+      "rent_month": 3270,
+      "rent_sf_year": 32.01,
+      "annual": 39240
+    },
+    {
+      "no": 18,
+      "lease_type": "Gross",
+      "expiration": "2025-10-31",
+      "status": "Occupied",
+      "br": 2,
+      "ba": 1.5,
+      "unit_sf": 1226,
+      "rent_month": 3530,
+      "rent_sf_year": 34.55,
+      "annual": 42360
+    }
+  ],
+  "rent_roll_summary": {
+    "avg_unit_sf": 1227,
+    "avg_rent_month": 3083,
+    "avg_rent_sf_year": 30.15,
+    "total_annual": 665880,
+    "occupancy": 1.0,
+    "note": "All units are 2-bedroom / 1.5-bath, 4-room gross leases."
+  },
+  "operating_history": {
+    "source": "Client provided",
+    "years": [
+      2025,
+      2024,
+      2023
+    ],
+    "effective_gross_income": [
+      668672,
+      639700,
+      574321
+    ],
+    "expenses": [
+      {
+        "name": "Property Taxes",
+        "values": [
+          34521,
+          34062,
+          33623
+        ]
+      },
+      {
+        "name": "Insurance",
+        "values": [
+          44692,
+          18941,
+          42170
+        ]
+      },
+      {
+        "name": "Utilities (Common)",
+        "values": [
+          47218,
+          46045,
+          41527
+        ]
+      },
+      {
+        "name": "Repairs & Maintenance",
+        "values": [
+          48812,
+          37985,
+          34834
+        ]
+      },
+      {
+        "name": "Wages / Payroll",
+        "values": [
+          8822,
+          7150,
+          8105
+        ]
+      },
+      {
+        "name": "Legal & Professional",
+        "values": [
+          15914,
+          14457,
+          6136
+        ]
+      },
+      {
+        "name": "Management Fee",
+        "values": [
+          27087,
+          25115,
+          23075
+        ]
+      },
+      {
+        "name": "Other",
+        "values": [
+          2261,
+          3251,
+          3234
+        ]
+      }
+    ],
+    "total_expenses": [
+      229329,
+      187011,
+      192707
+    ],
+    "net_operating_income": [
+      436343,
+      452689,
+      381614
+    ]
+  },
+  "cap_rate_analysis": {
+    "indicators": [
+      {
+        "name": "Market data provider cap rate",
+        "rate": 0.056
+      },
+      {
+        "name": "Market Extraction",
+        "rate": 0.07
+      },
+      {
+        "name": "Investor Survey",
+        "rate": 0.0914
+      },
+      {
+        "name": "Band of Investment",
+        "rate": 0.07
+      }
+    ],
+    "concluded": 0.07,
+    "adjusted": 0.07
+  },
+  "pro_forma": {
+    "lines": [
+      {
+        "name": "Total Potential Gross Income",
+        "basis": null,
+        "total": 662490
+      },
+      {
+        "name": "Vacancy & Collection Loss",
+        "basis": "3.00%",
+        "total": -19875
+      },
+      {
+        "name": "Effective Gross Income",
+        "basis": null,
+        "total": 642615
+      },
+      {
+        "name": "Property Taxes",
+        "basis": "$/Yr",
+        "total": 34764
+      },
+      {
+        "name": "Insurance",
+        "basis": "$2,500/U",
+        "total": 45000
+      },
+      {
+        "name": "Utilities (Common)",
+        "basis": "$2,625/U",
+        "total": 47250
+      },
+      {
+        "name": "Repairs & Maintenance",
+        "basis": "$2,700/U",
+        "total": 48600
+      },
+      {
+        "name": "Management Fee",
+        "basis": "4.00%",
+        "total": 25705
+      },
+      {
+        "name": "Reserves for Replacement",
+        "basis": "$450/U",
+        "total": 8100
+      },
+      {
+        "name": "Total Operating Expenses",
+        "basis": "$11,634/U",
+        "total": 209419
+      },
+      {
+        "name": "Net Operating Income",
+        "basis": null,
+        "total": 433196
+      }
+    ],
+    "net_operating_income": 433196
+  },
+  "direct_capitalization": {
+    "net_operating_income": 433196,
+    "cap_rate": 0.07,
+    "indicated_value": 6188514,
+    "indicated_value_per_unit": 343806,
+    "concluded_value": 6190000
+  },
+  "annotations": [
+    {
+      "ref": 1,
+      "text": "Ownership History. Based on information obtained from the Client, published data sources, and/or the county assessor's records, the Subject property ownership history has no prior sales in the last three years."
+    }
+  ]
+}
