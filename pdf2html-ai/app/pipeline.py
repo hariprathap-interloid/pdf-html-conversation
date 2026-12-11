@@ -210,6 +210,15 @@ class Worker:
             for part in parts:
                 if part["kind"] == "blank":
                     part["status"] = "blank"
+            # the page margin is the same for the whole page: the smallest one found on it
+            for pg in pages:
+                mine = [x for x in parts if x["page"] == pg.n and x["kind"] == "content"]
+                if mine:
+                    ml = min(x["margin_left"] for x in mine)
+                    mr = min(x["margin_right"] for x in mine)
+                    for x in mine:
+                        x["margin_left"], x["margin_right"] = ml, mr
+                    p.log("split", f"Page {pg.n}: white page margin {ml:g}pt left, {mr:g}pt right (sent to the AI as a hint)")
             with p.lock:
                 p.state["pages"] = [{"n": pg.n, "w": pg.w, "h": pg.h, "image": pg.image} for pg in pages]
                 p.state["parts"] = parts
@@ -241,6 +250,12 @@ class Worker:
                 if att.get("error"):
                     break
                 if att["checks"]["ok"]:
+                    break
+                if not att["html"] and att.get("thinking"):
+                    # a retry would think again and fail the same way
+                    p.log("ai", f"{s['model']} spent the whole output limit ({s['num_predict']} tokens) thinking "
+                                f"and wrote no HTML. No retry. Use a model that answers directly, "
+                                f"e.g. an '-instruct' version such as qwen3-vl:8b-instruct.", "error", part_id)
                     break
                 error = "; ".join(att["checks"]["problems"])
                 if round_ < s["retries"]:
@@ -276,11 +291,19 @@ class Worker:
               part=pid)
         self.live.update(project=p.id, part=pid, text="", started=time.time(), phase="waiting for the model")
 
-        def on_token(t):
-            if self.live["phase"] != "writing":
-                self.live["phase"] = "writing"
-                p.log("ai", f"The model started writing after {time.time() - att['started']:.0f}s "
-                            f"(this time is spent reading the image and the prompt)", part=pid)
+        def on_token(t, is_thinking=False):
+            phase = "thinking" if is_thinking else "writing"
+            if self.live["phase"] != phase:
+                if self.live["phase"] == "waiting for the model":
+                    p.log("ai", f"The model started {phase} after {time.time() - att['started']:.0f}s "
+                                f"(this time is spent reading the image and the prompt)", part=pid)
+                elif phase == "writing" and self.live["text"]:
+                    p.log("ai", f"Thinking finished after {time.time() - att['started']:.0f}s "
+                                f"({len(self.live['text'])} chars); now writing the answer", part=pid)
+                    self.live["text"] += "\n\n===== ANSWER =====\n"
+                self.live["phase"] = phase
+                if is_thinking and not self.live["text"]:
+                    self.live["text"] = "===== THINKING (not part of the answer) =====\n"
             self.live["text"] += t
 
         try:
@@ -295,7 +318,7 @@ class Worker:
             att["error"] = f"{type(e).__name__}: {e}"
             p.log("ai", f"Model call failed: {att['error']}", "error", pid)
             return att
-        att.update(raw=res["raw"], tokens=res["tokens"], seconds=res["seconds"],
+        att.update(raw=res["raw"], thinking=res["thinking"], tokens=res["tokens"], seconds=res["seconds"],
                    read_seconds=res["read_seconds"], tok_per_s=res["tok_per_s"], truncated=res["truncated"])
         p.log("ai", f"Answer: {res['tokens']} tokens in {res['seconds']}s "
                     f"({res['tok_per_s']} tok/s, {res['read_seconds']}s reading the input)"
@@ -341,7 +364,7 @@ class Worker:
         tag = f"{part['id']}_a{att['n']}"
         doc = work / f"{tag}.html"
         doc.write_text(compare.PART_DOC.format(
-            base=(p.dir / "assets").resolve().as_uri() + "/", w=part["width"], h=part["height"],
+            base=(p.dir / "assets").resolve().as_uri() + "/", w=part["width"], h=part["height"], pad=part_padding(part),
             css=ai.scope_css(att["css"], "#part"), html=att["html"]), "utf-8")
         shot = work / f"{tag}.render.png"
         html_img = r.render(doc, part["width"], part["height"], shot)
@@ -370,7 +393,7 @@ class Worker:
                 if not inner and part["kind"] == "content":
                     inner = f'<div class="todo">part {part["id"]}: not converted yet</div>'
                 body.append(f'<div class="part" id="{sid}" data-part="{part["id"]}" '
-                            f'style="height:{part["height"]}pt">{inner}</div>')
+                            f'style="height:{part["height"]}pt;padding:{part_padding(part)}">{inner}</div>')
             pages_html.append(f'<section class="page" data-page="{pg["n"]}" '
                               f'style="width:{pg["w"]}pt;height:{pg["h"]}pt">{"".join(body)}</section>')
         first = p.state["pages"][0] if p.state["pages"] else {"w": 595, "h": 842}
@@ -380,6 +403,7 @@ html,body{{margin:0;padding:0}}
 body{{background:#e5e7eb;font-family:Arial,Helvetica,sans-serif}}
 .page{{background:#fff;margin:16px auto;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.2)}}
 .part{{position:relative;overflow:hidden}}
+.part *{{box-sizing:border-box}}
 .todo{{height:100%;box-sizing:border-box;border:1px dashed #f59e0b;color:#b45309;font:9pt sans-serif;padding:4pt}}
 @media print{{body{{background:none}}.page{{margin:0;box-shadow:none;break-after:page}}}}
 {chr(10).join(css_all)}
@@ -389,6 +413,14 @@ body{{background:#e5e7eb;font-family:Arial,Helvetica,sans-serif}}
         p.state["document"] = {"converted": done, "total": total, "updated": time.time()}
         p.step("assemble", "done", f"{done} of {total} parts converted")
         p.log("assemble", f"document.html written: {done} of {total} parts converted")
+
+
+def part_padding(part: dict) -> str:
+    """The white page margins around a part, applied by code (the model only writes what is inside)."""
+    if "margin_left" not in part:
+        return "0"
+    return (f"{part.get('margin_top', 0)}pt {part['margin_right']}pt "
+            f"{part.get('margin_bottom', 0)}pt {part['margin_left']}pt")
 
 
 def delete_project(pid: str):

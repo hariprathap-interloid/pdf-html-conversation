@@ -54,7 +54,8 @@ def models():
                     caps = c.post(f"{s['ollama']}/api/show", json={"model": m["name"]}).json().get("capabilities", [])
                 except Exception:
                     pass
-                out.append({"name": m["name"], "size_gb": round(m.get("size", 0) / 1e9, 1), "vision": "vision" in caps})
+                out.append({"name": m["name"], "size_gb": round(m.get("size", 0) / 1e9, 1), "vision": "vision" in caps,
+                            "thinking": "thinking" in caps})
         return {"ok": True, "models": out}
     except Exception as e:
         return {"ok": False, "error": f"Ollama not reachable at {s['ollama']}: {e}", "models": []}

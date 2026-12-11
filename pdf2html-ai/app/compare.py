@@ -15,7 +15,8 @@ from PIL import Image, ImageChops, ImageFilter
 
 PART_DOC = """<!doctype html><html><head><meta charset="utf-8"><base href="{base}">
 <style>html,body{{margin:0;padding:0;background:#fff}}
-#part{{position:relative;width:{w}pt;height:{h}pt;overflow:hidden;font-family:Arial,Helvetica,sans-serif}}
+#part{{position:relative;width:{w}pt;height:{h}pt;overflow:hidden;font-family:Arial,Helvetica,sans-serif;box-sizing:border-box;padding:{pad}}}
+#part *{{box-sizing:border-box}}
 {css}</style></head><body><div id="part">{html}</div></body></html>"""
 
 

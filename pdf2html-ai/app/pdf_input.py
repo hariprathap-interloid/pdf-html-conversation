@@ -19,6 +19,9 @@ class Line:
     top: float      # pt, only used to assign the line to a part
     bottom: float
     x0: float
+    x1: float = 0
+    size: float = 0     # font size in pt (hint for the AI)
+    bold: bool = False
 
 
 @dataclass
@@ -88,12 +91,19 @@ def _group_lines(words: list[dict]) -> list[Line]:
     return lines
 
 
+BOLD = ("bold", "black", "heavy", "semibold", "demi")
+
+
 def _line(seg: list[dict]) -> Line:
+    sizes = sorted(w.get("size", 0) for w in seg)
     return Line(
         text=" ".join(w["text"] for w in seg),
         top=min(w["top"] for w in seg),
         bottom=max(w["bottom"] for w in seg),
         x0=seg[0]["x0"],
+        x1=seg[-1]["x1"],
+        size=round(sizes[len(sizes) // 2] * 2) / 2,
+        bold=all(any(b in w.get("fontname", "").lower() for b in BOLD) for w in seg),
     )
 
 
@@ -103,7 +113,7 @@ def read_text_and_pictures(pdf_path: Path, pages: list[Page], project_dir: Path,
     k = 0
     with pdfplumber.open(str(pdf_path)) as pdf:
         for page, pp in zip(pages, pdf.pages):
-            page.lines = _group_lines(pp.extract_words(keep_blank_chars=False))
+            page.lines = _group_lines(pp.extract_words(keep_blank_chars=False, extra_attrs=["size", "fontname"]))
             log(f"Page {page.n}: {len(page.lines)} text lines read from the text layer")
             img = Image.open(project_dir / page.image)
             s = dpi / 72
@@ -170,6 +180,15 @@ def split_page(page: Page, project_dir: Path, dpi: int, max_part_pt: float, min_
         crop = img.crop((0, y0, W, y1))
         has_ink = crop.getextrema() != (bg, bg) and any(
             abs(v - bg) > 10 for v in crop.resize((max(1, W // 8), max(1, (y1 - y0) // 8))).getdata())
+        # where the ink starts and ends left/right: the rest is white page margin (hint for the AI)
+        cols = crop.resize((W, 1), Image.BOX) if y1 > y0 else None
+        ink_cols = [x for x, v in enumerate(cols.getdata()) if abs(v - bg) > 2] if cols else []
+        margin_l = round(ink_cols[0] / s, 1) if ink_cols else 0
+        margin_r = round((W - 1 - ink_cols[-1]) / s, 1) if ink_cols else 0
+        rows = crop.resize((1, max(1, y1 - y0)), Image.BOX) if y1 > y0 else None
+        ink_rows = [y for y, v in enumerate(rows.getdata()) if abs(v - bg) > 1] if rows else []
+        margin_t = round(ink_rows[0] / s, 1) if ink_rows else 0
+        margin_b = round((y1 - y0 - 1 - ink_rows[-1]) / s, 1) if ink_rows else 0
         pid = f"p{page.n}-{i}"
         name = f"parts/{pid}.png"
         Image.open(project_dir / page.image).crop((0, y0, W, y1)).save(project_dir / name)
@@ -179,6 +198,10 @@ def split_page(page: Page, project_dir: Path, dpi: int, max_part_pt: float, min_
             "y0": y0, "y1": y1, "image": name,
             "kind": "content" if (lines or pics or has_ink) else "blank",
             "lines": [l.text for l in lines],
+            "line_styles": [{"size": l.size, "bold": l.bold, "x0": round(l.x0, 1), "x1": round(l.x1, 1),
+                             "top": round(l.top, 1), "bottom": round(l.bottom, 1)} for l in lines],
+            "margin_left": margin_l, "margin_right": margin_r,
+            "margin_top": margin_t, "margin_bottom": margin_b,
             "pictures": [asdict(p) for p in pics],
             "status": "waiting", "attempts": [], "current": None,
         })

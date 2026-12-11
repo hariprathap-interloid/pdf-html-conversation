@@ -176,7 +176,7 @@ async function loadModels() {
   $("#hostInp").value = s.ollama;
   if (!m.ok) { $("#modelSel").innerHTML = ""; $("#modelNote").innerHTML = `<span style="color:var(--red)">${esc(m.error)}</span>`; return; }
   $("#modelSel").innerHTML = m.models.map(x =>
-    `<option value="${esc(x.name)}" ${x.vision ? "" : "disabled"}>${esc(x.name)} · ${x.size_gb} GB${x.vision ? " · vision" : " · text only"}</option>`).join("");
+    `<option value="${esc(x.name)}" ${x.vision ? "" : "disabled"}>${esc(x.name)} · ${x.size_gb} GB${x.vision ? " · vision" : " · text only"}${x.vision && x.thinking ? " · thinks first (slow)" : ""}</option>`).join("");
   $("#modelSel").value = s.model;
   $("#hostInp").value = s.ollama;
   $("#modelNote").textContent = m.models.some(x => x.name === s.model) ? "" : `(${s.model} not installed)`;
@@ -243,6 +243,8 @@ function cardHtml(p) {
     const raw = running && ai === p.attempts.length - 1 ? liveInfo.text : a.raw;
     h += det(p.id, "raw", `Model answer (raw)` + (a.tokens ? ` <small>${a.tokens} tokens · ${a.seconds}s · ${a.tok_per_s} tok/s · ${a.read_seconds}s reading input${a.truncated ? " · CUT OFF" : ""}</small>` : ""),
       `<pre id="raw-${p.id}">${esc(raw || "")}</pre>`, running);
+    if (a.thinking) h += det(p.id, "think", `Model thinking <small>(${a.thinking.length} chars, hidden from the answer)</small>`,
+      `<pre>${esc(a.thinking)}</pre>`);
     if (a.checks) {
       const c = a.checks;
       h += det(p.id, "checks", `Checks <small>${c.ok ? "passed" : c.problems.length + " problem(s)"}</small>`,
